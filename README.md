@@ -2,7 +2,7 @@
 
 Sistema de agendamento para campos society, Fut7, vôlei e quadras de areia.
 
-- Painel do dono: `index.html` (demonstração, PIN 1234)
-- Página do cliente: `reservar.html`
+- Painel do dono: https://arenaflow-agenda.vercel.app/ (login por e-mail e senha, só do dono)
+- Página do cliente: https://arenaflow-agenda.vercel.app/reservar.html
 
-Sem o `FIREBASE_CONFIG` preenchido nos dois arquivos, o sistema roda em modo demonstração e salva os dados apenas no navegador. Com o Firebase configurado e as regras do Firestore aplicadas, a agenda sincroniza entre aparelhos e o link do cliente funciona de verdade.
+Sincronizado via Firebase (projeto `arenaflow-agenda`, Firestore em São Paulo): a reserva feita na página do cliente cai direto na agenda do painel, em qualquer aparelho. As regras de segurança estão em `firestore.rules`.
