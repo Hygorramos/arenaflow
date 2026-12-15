@@ -224,9 +224,9 @@ const LS_KEY = 'arenaflow_v1', LS_MINE = 'arenaflow_minhas', LS_ME = 'arenaflow_
 const ACCENTS = { verde: '#22C55E', azul: '#3B82F6', roxo: '#7C3AED', laranja: '#F97316', ciano: '#06B6D4', amarelo: '#EAB308', rosa: '#EC4899' };
 function defaultSettings() {
   return {
-    nome: 'Arena Gol de Placa', slogan: 'Society • Fut7 • Areia', whatsapp: '98999990000', instagram: '@arenagoldeplaca', endereco: 'Av. dos Holandeses, 1000 — São Luís/MA', pix: 'reservas@arenagoldeplaca.com.br',
+    nome: 'Arena Gol de Placa', slogan: 'Demonstração · Society • Fut7 • Areia', whatsapp: '', instagram: '', endereco: '', pix: '',
     horarios: { 0: { aberto: true, abre: '07:00', fecha: '20:00' }, 1: { aberto: true, abre: '08:00', fecha: '23:00' }, 2: { aberto: true, abre: '08:00', fecha: '23:00' }, 3: { aberto: true, abre: '08:00', fecha: '23:00' }, 4: { aberto: true, abre: '08:00', fecha: '23:00' }, 5: { aberto: true, abre: '08:00', fecha: '24:00' }, 6: { aberto: true, abre: '07:00', fecha: '24:00' } },
-    slot: 60, nobreInicio: '18:00', nobreFimSemana: true, onlineStatus: 'pendente', antecedenciaMin: 1, diasOnline: 14, sinalPct: 50, accent: 'verde'
+    slot: 60, nobreInicio: '18:00', nobreFimSemana: true, onlineStatus: 'pendente', antecedenciaMin: 1, diasOnline: 14, sinalPct: 0, accent: 'verde'
   };
 }
 function defaultCourts() {
@@ -418,7 +418,7 @@ function vMain(mods) {
       <label>Observação (opcional)<textarea id="fO" data-f="obs" rows="2" placeholder="Ex.: aniversário, número de jogadores...">${esc(R.form.obs)}</textarea></label>
       <label class="chk"><input type="checkbox" id="fL" data-f="lembrar" ${R.form.lembrar ? 'checked' : ''}> Lembrar meus dados neste aparelho</label>
       <button class="btn primary lg block" type="submit" ${R.sending ? 'disabled' : ''}>${icon('check')} ${R.sending ? 'Enviando...' : (s.onlineStatus === 'confirmada' ? 'Confirmar reserva' : 'Reservar horário')}</button>
-      <p class="hint">${s.onlineStatus === 'confirmada' ? 'O horário é seu assim que você confirmar.' : 'O horário fica reservado para você na hora e a confirmação chega pelo WhatsApp.'}${Number(s.sinalPct) > 0 ? ` Para garantir, é pedido um sinal de ${s.sinalPct}% via PIX.` : ''}</p></form></section>`;
+      <p class="hint">${s.onlineStatus === 'confirmada' ? 'O horário é seu assim que você confirmar.' : 'O horário fica reservado para você na hora.'}${Number(s.sinalPct) > 0 ? ` Para garantir, é pedido um sinal de ${s.sinalPct}% via PIX.` : ''}</p></form></section>`;
   }
   return `<main class="wrap"><div class="steps">${s1}${s2}${s3}${s4}${s5}</div><aside class="side">${summary()}</aside></main>${bottomBar()}`;
 }
