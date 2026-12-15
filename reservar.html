@@ -394,12 +394,13 @@ function vMain(mods) {
   const s2 = `<section class="step ${R.mod ? 'done' : 'lock'}" id="st2"><h2><span class="n">${R.mod ? icon('check', 'xs') : 2}</span> Dia <span class="sub">${fmtDLong(R.date)}</span></h2><div class="days">${dayList().map(d => { const h = hoursOf(d), n = h && R.mod ? freeCount(d) : 0; return `<button class="day ${d === R.date ? 'on' : ''} ${n ? '' : 'full'}" ${h ? '' : 'disabled'} data-act="date" data-v="${d}"><small>${d === T ? 'Hoje' : d === addDays(T, 1) ? 'Amanhã' : DIAS_C[wd(d)]}</small><b>${fromDS(d).getDate()}</b><em>${!h ? 'Fechado' : !R.mod ? MESES_C[fromDS(d).getMonth()] : n ? `${n} livre${n > 1 ? 's' : ''}` : 'Esgotado'}</em></button>`; }).join('')}</div></section>`;
   // passo 3
   let body3;
-  if (!hoursOf(R.date)) body3 = `<div class="empty">${icon('moon')}<b>Fechado neste dia</b><span>Escolha outra data.</span></div>`;
+  if (!R.mod) body3 = `<div class="empty">${icon('ball')}<b>Escolha uma modalidade primeiro</b><span>Os horários livres aparecem aqui assim que você selecionar.</span></div>`;
+  else if (!hoursOf(R.date)) body3 = `<div class="empty">${icon('moon')}<b>Fechado neste dia</b><span>Escolha outra data.</span></div>`;
   else {
     const vis = slots.filter(x => !(x.past && R.date === T));
     const groups = [['Manhã', 'sun', x => x.m < 720], ['Tarde', 'sun', x => x.m >= 720 && x.m < 1080], ['Noite', 'moon', x => x.m >= 1080]];
     body3 = vis.length ? groups.map(([g, ic, f]) => { const L = vis.filter(f); if (!L.length) return ''; return `<div class="period"><h4>${icon(ic, 'xs')} ${g}</h4><div class="times">${L.map(x => { const ok = !x.past && x.free.length; const p = ok ? Math.min(...x.free.map(c => calcPreco(c, R.date, x.t, R.dur))) : 0; return `<button class="time ${x.t === R.time ? 'on' : ''}" ${ok ? '' : 'disabled'} data-act="time" data-v="${x.t}"><b>${x.t}</b><small>${ok ? BRL(p) : x.past ? 'Encerrado' : 'Esgotado'}</small></button>`; }).join('')}</div></div>`; }).join('')
-      : `<div class="empty">${icon('clock')}<b>Sem horários hoje</b><span>Os horários de hoje já passaram. Escolha outro dia.</span></div>`;
+      : `<div class="empty">${icon('clock')}<b>${R.date === T ? 'Sem horários hoje' : 'Sem horários neste dia'}</b><span>${R.date === T ? 'Os horários de hoje já passaram.' : 'Não há horários disponíveis nesta data.'} Escolha outro dia.</span></div>`;
     if (vis.length && !vis.some(x => !x.past && x.free.length)) body3 += `<p class="hint" style="margin-top:12px">Dia lotado para ${durLabel(R.dur)}. Tente outra duração ou outro dia.</p>`;
   }
   const s3 = `<section class="step ${R.time ? 'done' : R.mod ? '' : 'lock'}" id="st3"><h2><span class="n">${R.time ? icon('check', 'xs') : 3}</span> Horário</h2><div class="row"><span class="muted" style="font-size:13px">Quanto tempo de jogo?</span><div class="seg">${[60, 90, 120].map(x => `<button class="${R.dur === x ? 'on' : ''}" data-act="dur" data-v="${x}">${durLabel(x)}</button>`).join('')}</div></div>${body3}</section>`;
