@@ -1,0 +1,521 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#090D12">
+<title>Reservar horário</title>
+<meta name="claude:search" content="Página pública de reserva de horário para campo de futebol society, fut7, vôlei e quadra de areia. O cliente escolhe a modalidade, o dia, o horário livre e a quadra, informa nome e WhatsApp e a reserva cai direto na agenda do dono. Mostra só horários livres, resumo com valor e sinal via PIX, e lista das reservas feitas no aparelho. Tema escuro esportivo, pensado para celular.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0;min-width:0}
+:root{--bg:#090D12;--bg2:#0D1218;--panel:#111821;--panel2:#16202B;--panel3:#1C2835;--line:#1F2B38;--line2:#2A3949;--tx:#E7EDF4;--mut:#93A3B5;--mut2:#627386;--ac:#22C55E;--warn:#F59E0B;--fh:'Barlow Condensed','Inter',system-ui,sans-serif;--shadow:0 12px 34px rgba(0,0,0,.4)}
+html,body{background:var(--bg);color:var(--tx);font:15px/1.5 'Inter',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;-webkit-font-smoothing:antialiased;overflow-x:clip}
+a{color:inherit;text-decoration:none}button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}input,textarea{font:inherit;color:var(--tx)}
+.ic{width:18px;height:18px;flex:none}.ic.xs{width:14px;height:14px}
+.muted{color:var(--mut)}.hint{font-size:12.5px;color:var(--mut2)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.top{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--bg) 86%,transparent);backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
+.top-in{max-width:1080px;margin:auto;padding:10px 16px;display:flex;align-items:center;gap:12px}
+.brand{display:flex;align-items:center;gap:10px;min-width:0}
+.logo{width:38px;height:38px;border-radius:11px;display:grid;place-items:center;background:color-mix(in srgb,var(--ac) 18%,transparent);color:var(--ac);border:1px solid color-mix(in srgb,var(--ac) 38%,transparent);flex:none}.logo .ic{width:21px;height:21px}
+.brand b{display:block;font-family:var(--fh);font-size:19px;text-transform:uppercase;line-height:1.1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.brand small{color:var(--mut2);font-size:11.5px;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tabs{margin-left:auto;display:flex;gap:3px;background:var(--bg2);border:1px solid var(--line2);border-radius:10px;padding:3px;flex:none}
+.tabs button{padding:8px 12px;border-radius:7px;font-weight:600;font-size:13px;color:var(--mut);display:flex;align-items:center;gap:6px}
+.tabs button.on{background:var(--panel3);color:var(--tx)}
+@media(max-width:430px){.tabs button .ic{display:none}.tabs button{padding:8px 10px}.brand small{display:none}}
+.tabs em{font-style:normal;background:var(--ac);color:#06110A;border-radius:20px;font-size:11px;padding:0 6px;font-weight:800}
+.hero{position:relative;overflow:hidden;border-bottom:1px solid var(--line);background:radial-gradient(800px 380px at 8% -30%,color-mix(in srgb,var(--ac) 28%,transparent),transparent),linear-gradient(180deg,#0E1620,var(--bg))}
+.hero-in{max-width:1080px;margin:auto;padding:30px 16px 28px;position:relative;z-index:1}
+.hero h1{font-family:var(--fh);font-size:clamp(38px,7vw,58px);line-height:.96;text-transform:uppercase;margin-bottom:10px}
+.hero h1 span{color:var(--ac)}
+.hero p{color:var(--mut);max-width:540px;margin-bottom:16px}
+.pitch{position:absolute;right:-40px;top:-10px;width:min(460px,70vw);height:auto;opacity:.5;z-index:0;color:var(--ac)}
+.info{display:flex;flex-wrap:wrap;gap:8px 18px;font-size:13px;color:var(--mut)}.info span{display:inline-flex;align-items:center;gap:6px}.info .ic{width:15px;height:15px;color:var(--ac)}
+.open{color:var(--ac);font-weight:600}.closed{color:#F87171;font-weight:600}
+.wrap{max-width:1080px;margin:auto;padding:18px 16px 130px;display:grid;gap:14px}
+@media(min-width:900px){.wrap{grid-template-columns:minmax(0,1fr) 340px;align-items:start;padding-bottom:50px}.side{position:sticky;top:78px}.bottom-bar{display:none!important}}
+@media(max-width:899px){.side{display:none}}
+.steps{display:flex;flex-direction:column;gap:14px}
+.step{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:18px;scroll-margin-top:80px;transition:opacity .2s}
+.step h2{font-size:16px;display:flex;align-items:center;gap:10px;margin-bottom:14px}
+.step h2 .sub{margin-left:auto;font-size:12.5px;font-weight:500;color:var(--mut2)}
+.n{width:26px;height:26px;border-radius:50%;background:var(--panel3);border:1px solid var(--line2);display:grid;place-items:center;font-size:13px;font-weight:800;flex:none}
+.step.done .n{background:var(--ac);border-color:var(--ac);color:#06110A}
+.step.lock{opacity:.4;pointer-events:none}
+.mods{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.mod{border:1px solid var(--line2);background:var(--bg2);border-radius:14px;padding:14px;display:flex;flex-direction:column;align-items:flex-start;gap:6px;text-align:left;transition:.15s;min-height:44px}
+.mod .ic{width:30px;height:30px;color:var(--mut);margin-bottom:4px}.mod b{font-size:15px}.mod small{color:var(--mut2);font-size:12px;line-height:1.35}
+.mod:hover{border-color:var(--mut2)}
+.mod.on{border-color:var(--ac);background:color-mix(in srgb,var(--ac) 12%,var(--bg2))}.mod.on .ic{color:var(--ac)}
+.days{display:flex;gap:8px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:6px}
+.day{flex:0 0 80px;scroll-snap-align:start;background:var(--bg2);border:1px solid var(--line2);border-radius:12px;padding:9px 6px;display:flex;flex-direction:column;align-items:center;gap:1px;transition:.15s}
+.day small{font-size:11px;color:var(--mut2);font-weight:700}.day b{font-family:var(--fh);font-size:26px;line-height:1.05}.day em{font-style:normal;font-size:11px;color:var(--ac);font-weight:600}
+.day.full em{color:var(--mut2)}.day:disabled{opacity:.35;cursor:not-allowed}
+.day.on{border-color:var(--ac);background:color-mix(in srgb,var(--ac) 14%,var(--bg2))}.day.on small{color:var(--ac)}
+.seg{display:inline-flex;background:var(--bg2);border:1px solid var(--line2);border-radius:10px;padding:3px}
+.seg button{padding:7px 14px;border-radius:7px;font-size:13px;font-weight:600;color:var(--mut);min-height:34px}.seg button.on{background:var(--panel3);color:var(--tx)}
+.row{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:14px}
+.period+.period{margin-top:14px}.period h4{font-size:12.5px;color:var(--mut);font-weight:600;margin-bottom:8px;display:flex;align-items:center;gap:6px}
+.times{display:grid;grid-template-columns:repeat(auto-fill,minmax(88px,1fr));gap:8px}
+.time{border:1px solid var(--line2);background:var(--bg2);border-radius:10px;padding:8px 4px;display:flex;flex-direction:column;align-items:center;transition:.12s;min-height:52px}
+.time b{font-family:var(--fh);font-size:21px;line-height:1.1}.time small{font-size:11px;color:var(--mut)}
+.time:hover:not(:disabled){border-color:var(--ac);color:var(--ac)}
+.time.on{background:var(--ac);border-color:var(--ac);color:#06110A}.time.on small{color:#06110A}
+.time:disabled{opacity:.3;cursor:not-allowed}.time:disabled b{text-decoration:line-through}
+.courts{display:grid;gap:10px}
+.court{display:flex;align-items:center;gap:12px;border:1px solid var(--line2);background:var(--bg2);border-radius:12px;padding:12px 14px;text-align:left;width:100%;transition:.15s}
+.court .bar{width:4px;align-self:stretch;border-radius:4px;background:var(--c)}
+.court b{display:block}.court small{color:var(--mut);font-size:12.5px}
+.court .p{margin-left:auto;text-align:right;flex:none}.court .p b{font-family:var(--fh);font-size:23px;line-height:1}.court .p small{font-size:11px;display:block;color:var(--mut2)}
+.court:hover:not(:disabled){border-color:var(--mut2)}.court.on{border-color:var(--ac);background:color-mix(in srgb,var(--ac) 10%,var(--bg2))}
+.court:disabled{opacity:.38;cursor:not-allowed}
+.form{display:flex;flex-direction:column;gap:12px}
+.form label{display:flex;flex-direction:column;gap:6px;font-size:13px;color:var(--mut);font-weight:500}
+.form input:not([type=checkbox]),.form textarea{background:var(--bg2);border:1px solid var(--line2);border-radius:10px;min-height:46px;padding:0 13px;font-size:16px;width:100%;outline:none}
+.form textarea{padding:11px 13px;resize:vertical}
+input:focus,textarea:focus{border-color:var(--ac)!important;box-shadow:0 0 0 3px color-mix(in srgb,var(--ac) 22%,transparent)}
+.chk{flex-direction:row!important;align-items:center;gap:9px!important;color:var(--tx)!important;cursor:pointer}.chk input{width:18px;height:18px;accent-color:var(--ac)}
+.g2{display:grid;gap:12px}@media(min-width:560px){.g2{grid-template-columns:1fr 1fr}}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:0 16px;border-radius:11px;background:var(--panel2);border:1px solid var(--line2);font-weight:700;font-size:14px;transition:.15s;white-space:nowrap}
+.btn:hover{background:var(--panel3)}.btn.primary{background:var(--ac);border-color:var(--ac);color:#06110A}.btn.primary:hover{filter:brightness(1.08)}
+.btn.wa{background:#1FAF55;border-color:#1FAF55;color:#fff}.btn.ghost{background:transparent}.btn.block{width:100%}.btn.lg{min-height:52px;font-size:15.5px}
+.btn:disabled{opacity:.55;cursor:not-allowed}.btn.sm{min-height:36px;padding:0 12px;font-size:13px}
+:focus-visible{outline:2px solid var(--ac);outline-offset:2px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:18px}
+.sum h3{font-size:15px;margin-bottom:12px}
+.sum dl{display:grid;grid-template-columns:auto 1fr;gap:8px 12px;font-size:13.5px;margin-bottom:14px}
+.sum dt{color:var(--mut2)}.sum dd{text-align:right;font-weight:600}.sum dd.empty{color:var(--mut2);font-weight:400}
+.total{display:flex;justify-content:space-between;align-items:flex-end;border-top:1px dashed var(--line2);padding-top:12px;margin-bottom:14px}
+.total small{color:var(--mut);font-size:12.5px}.total b{font-family:var(--fh);font-size:34px;line-height:1}
+.total .sinal{font-size:12px;color:var(--mut2);text-align:right}
+.bottom-bar{position:fixed;left:0;right:0;bottom:0;z-index:30;background:color-mix(in srgb,var(--panel) 96%,transparent);backdrop-filter:blur(12px);border-top:1px solid var(--line2);padding:10px 16px calc(10px + env(safe-area-inset-bottom));display:flex;align-items:center;gap:12px}
+.bottom-bar .tt{flex:1;min-width:0}.bottom-bar .tt small{display:block;color:var(--mut);font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.bottom-bar .tt b{font-family:var(--fh);font-size:25px;line-height:1.1}
+.empty{display:flex;flex-direction:column;align-items:center;text-align:center;gap:6px;padding:26px 10px;color:var(--mut)}.empty .ic{width:32px;height:32px;color:var(--mut2)}.empty b{color:var(--tx)}
+.done-wrap{max-width:560px;margin:auto;padding:26px 16px 60px}
+.ticket{background:var(--panel);border:1px solid var(--line2);border-radius:20px;overflow:hidden;box-shadow:var(--shadow)}
+.t-top{padding:26px 20px 18px;text-align:center;background:radial-gradient(500px 200px at 50% -40%,color-mix(in srgb,var(--ac) 30%,transparent),transparent)}
+.done-ic{width:70px;height:70px;margin:0 auto 12px;border-radius:50%;background:color-mix(in srgb,var(--ac) 18%,transparent);color:var(--ac);display:grid;place-items:center;border:1px solid color-mix(in srgb,var(--ac) 40%,transparent)}.done-ic .ic{width:34px;height:34px}
+.t-top h2{font-family:var(--fh);font-size:36px;text-transform:uppercase;line-height:1;margin-bottom:6px}
+.t-body{padding:4px 20px 18px;display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.t-body div small{display:block;color:var(--mut2);font-size:11.5px}.t-body div b{font-size:15px}
+.t-body .wide{grid-column:1/-1}
+.t-cut{height:22px;position:relative;border-top:2px dashed var(--line2);margin:0 14px}
+.t-cut::before,.t-cut::after{content:'';position:absolute;top:-12px;width:22px;height:22px;border-radius:50%;background:var(--bg)}.t-cut::before{left:-26px}.t-cut::after{right:-26px}
+.t-foot{padding:0 20px 20px;display:flex;flex-direction:column;gap:10px}
+.pix{background:var(--bg2);border:1px dashed var(--line2);border-radius:12px;padding:13px;font-size:13.5px}
+.pix-key{display:flex;gap:8px;align-items:center;margin-top:8px}.pix-key code{flex:1;background:var(--panel);padding:10px 12px;border-radius:8px;font-size:13px;overflow:auto;white-space:nowrap;font-family:ui-monospace,Menlo,monospace}
+.g-btns{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.mine{max-width:720px;margin:auto;padding:20px 16px 60px;display:flex;flex-direction:column;gap:12px}
+.mine h1{font-family:var(--fh);font-size:34px;text-transform:uppercase}
+.mb{background:var(--panel);border:1px solid var(--line);border-left:4px solid var(--c);border-radius:14px;padding:14px 16px;display:flex;flex-direction:column;gap:10px}
+.mb.past{opacity:.55}
+.mb-h{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}.mb-h b{font-family:var(--fh);font-size:22px;line-height:1.1}.mb-h small{display:block;color:var(--mut);font-size:12.5px}
+.mb-a{display:flex;gap:8px;flex-wrap:wrap}
+.tag{display:inline-flex;align-items:center;font-size:11px;font-weight:700;padding:3px 8px;border-radius:20px;background:var(--panel3);color:var(--mut);white-space:nowrap}
+.tag.ok{background:color-mix(in srgb,var(--ac) 18%,transparent);color:var(--ac)}.tag.warn{background:rgba(245,158,11,.16);color:#FBBF24}.tag.bad{background:rgba(239,68,68,.16);color:#F87171}
+.foot{text-align:center;color:var(--mut2);font-size:12px;padding:18px 16px 30px}.foot a{text-decoration:underline}
+#toast-root{position:fixed;left:16px;right:16px;bottom:86px;display:flex;flex-direction:column;align-items:center;gap:8px;z-index:200;pointer-events:none}
+.toast{display:flex;align-items:center;gap:10px;background:var(--panel3);border:1px solid var(--line2);border-left:4px solid var(--ac);padding:12px 16px;border-radius:12px;box-shadow:var(--shadow);font-size:14px;max-width:420px;animation:pop .2s;transition:.3s}
+.toast.error{border-left-color:#EF4444}.toast.out{opacity:0;transform:translateY(10px)}
+@keyframes pop{from{opacity:0;transform:translateY(8px)}}
+.boot{min-height:100vh;display:grid;place-items:center}.loader{width:42px;height:42px;border-radius:50%;border:3px solid var(--line2);border-top-color:var(--ac);animation:spin .8s linear infinite}@keyframes spin{to{transform:rotate(360deg)}}
+</style>
+<div id="app"><div class="boot"><div class="loader"></div></div></div>
+<div id="toast-root"></div>
+
+<script>
+/* =====================================================================
+   ArenaFlow · Página de reservas do cliente (link para divulgar)
+   ---------------------------------------------------------------------
+   Use EXATAMENTE o mesmo FIREBASE_CONFIG do painel (index.html).
+   As reservas feitas aqui caem direto na agenda do painel.
+   Sem Firebase (modo demonstração) funciona quando os dois arquivos
+   estão no mesmo site e no mesmo navegador.
+
+   Link com campanha (opcional):
+     reservar.html?modalidade=Society&utm_source=instagram&utm_campaign=promo
+   Outros parâmetros: quadra=<nome ou id>, data=AAAA-MM-DD
+   ===================================================================== */
+const FIREBASE_CONFIG = {
+  apiKey: "",
+  authDomain: "",
+  projectId: "",
+  storageBucket: "",
+  messagingSenderId: "",
+  appId: ""
+};
+/* Opcional: ID do Pixel da Meta. Dispara PageView e Schedule (reserva concluída, com valor). */
+const META_PIXEL_ID = "";
+</script>
+
+<script>
+'use strict';
+/* ---------- utilidades ---------- */
+const $ = (s, r = document) => r.querySelector(s);
+const pad = n => String(n).padStart(2, '0');
+const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const toDS = d => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+const fromDS = s => { const [y, m, d] = String(s).split('-').map(Number); return new Date(y, (m || 1) - 1, d || 1); };
+const todayDS = () => toDS(new Date());
+const addDays = (s, n) => { const d = fromDS(s); d.setDate(d.getDate() + n); return toDS(d); };
+const t2m = t => { const [h, m] = String(t || '0:0').split(':').map(Number); return (h || 0) * 60 + (m || 0); };
+const m2t = m => `${pad(Math.floor(m / 60))}:${pad(m % 60)}`;
+const nowMin = () => { const d = new Date(); return d.getHours() * 60 + d.getMinutes(); };
+const wd = s => fromDS(s).getDay();
+const DIAS = ['Domingo', 'Segunda', 'Terça', 'Quarta', 'Quinta', 'Sexta', 'Sábado'];
+const DIAS_C = ['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb'];
+const MESES = ['janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho', 'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro'];
+const MESES_C = ['jan', 'fev', 'mar', 'abr', 'mai', 'jun', 'jul', 'ago', 'set', 'out', 'nov', 'dez'];
+const fmtD = s => { const d = fromDS(s); return `${pad(d.getDate())}/${pad(d.getMonth() + 1)}/${d.getFullYear()}`; };
+const fmtDLong = s => { const d = fromDS(s); return `${DIAS[d.getDay()]}, ${d.getDate()} de ${MESES[d.getMonth()]}`; };
+const BRL = v => (Number(v) || 0).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+const durLabel = m => m < 60 ? `${m}min` : (m % 60 ? `${Math.floor(m / 60)}h${pad(m % 60)}` : `${m / 60}h`);
+const onlyDigits = v => String(v || '').replace(/\D/g, '');
+const norm = s => String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().trim();
+const clean = o => JSON.parse(JSON.stringify(o));
+function fmtPhone(v) {
+  let d = onlyDigits(v); if (d.length > 11 && d.startsWith('55')) d = d.slice(2); d = d.slice(0, 11);
+  if (!d) return ''; if (d.length <= 2) return `(${d}`; if (d.length <= 6) return `(${d.slice(0, 2)}) ${d.slice(2)}`;
+  if (d.length <= 10) return `(${d.slice(0, 2)}) ${d.slice(2, 6)}-${d.slice(6)}`; return `(${d.slice(0, 2)}) ${d.slice(2, 7)}-${d.slice(7)}`;
+}
+function waLink(phone, msg) { const d = onlyDigits(phone); const n = d ? (d.length <= 11 ? '55' + d : d) : ''; return `https://wa.me/${n}?text=${encodeURIComponent(msg || '')}`; }
+function loadScript(src) { return new Promise((res, rej) => { const s = document.createElement('script'); s.src = src; s.onload = res; s.onerror = () => rej(new Error('Falha ao carregar ' + src)); document.head.appendChild(s); }); }
+const MEM = {};
+const LS = { get(k) { try { return localStorage.getItem(k); } catch (e) { return MEM[k] ?? null; } }, set(k, v) { try { localStorage.setItem(k, v); } catch (e) { MEM[k] = v; } } };
+function toast(msg, type = 'ok') {
+  const t = document.createElement('div'); t.className = 'toast ' + type; t.innerHTML = `${icon(type === 'error' ? 'alert' : 'check')}<span>${esc(msg)}</span>`;
+  $('#toast-root').appendChild(t); setTimeout(() => t.classList.add('out'), 3400); setTimeout(() => t.remove(), 3800);
+}
+function copyText(t) {
+  const ok = () => toast('Copiado!');
+  if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(t).then(ok).catch(fb); else fb();
+  function fb() { const ta = document.createElement('textarea'); ta.value = t; document.body.appendChild(ta); ta.select(); try { document.execCommand('copy'); ok(); } catch (e) { toast('Não foi possível copiar', 'error'); } ta.remove(); }
+}
+
+/* ---------- ícones ---------- */
+const ICONS = {
+  ball: '<circle cx="12" cy="12" r="10"/><path d="m12 7 4.5 3.3-1.7 5.2H9.2l-1.7-5.2Z"/><path d="M12 2v5M21.5 9.3l-5 1M18 20l-3.2-4.5M6 20l3.2-4.5M2.5 9.3l5 1"/>',
+  volley: '<circle cx="12" cy="12" r="10"/><path d="M12 12a8 8 0 0 0 8.3-5.6M12 12a8 8 0 0 1-8.8 3.4M12 12a8 8 0 0 1 .5-10M12 12c3 2 5 5.5 4.6 9M12 12c-3.5.3-6.8-1.3-8.7-4.4M12 12c-.2-3.6 1.7-6.9 4.6-8.8"/>',
+  racket: '<ellipse cx="14.5" cy="9.5" rx="5.5" ry="6.5" transform="rotate(45 14.5 9.5)"/><path d="m10.2 13.8-6.7 6.7M12 7l5 5M10.5 9.5l4.5 4.5"/>',
+  basket: '<circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2v20M5.3 4.7c2.9 3.6 2.9 11 0 14.6M18.7 4.7c-2.9 3.6-2.9 11 0 14.6"/>',
+  check: '<path d="M20 6 9 17l-5-5"/>', alert: '<path d="m21.7 18-8-14a2 2 0 0 0-3.4 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.7-3Z"/><path d="M12 9v4M12 17h.01"/>',
+  pin: '<path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/>', clock: '<circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/>',
+  wa: '<path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/>',
+  insta: '<rect x="2" y="2" width="20" height="20" rx="5"/><circle cx="12" cy="12" r="4"/><path d="M17.5 6.5h.01"/>',
+  copy: '<rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>',
+  cal: '<rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/>', list: '<path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/>',
+  sun: '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>',
+  moon: '<path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/>', x: '<path d="M18 6 6 18M6 6l12 12"/>', plus: '<path d="M12 5v14M5 12h14"/>'
+};
+const icon = (n, cls = '') => `<svg class="ic ${cls}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${ICONS[n] || ''}</svg>`;
+const modIcon = m => { const n = norm(m); return /volei/.test(n) ? 'volley' : /tenis|beach|padel/.test(n) ? 'racket' : /basquete/.test(n) ? 'basket' : 'ball'; };
+
+/* ---------- regras (iguais às do painel) ---------- */
+const LS_KEY = 'arenaflow_v1', LS_MINE = 'arenaflow_minhas', LS_ME = 'arenaflow_cliente';
+const ACCENTS = { verde: '#22C55E', azul: '#3B82F6', roxo: '#7C3AED', laranja: '#F97316', ciano: '#06B6D4', amarelo: '#EAB308', rosa: '#EC4899' };
+function defaultSettings() {
+  return {
+    nome: 'Arena Gol de Placa', slogan: 'Society • Fut7 • Areia', whatsapp: '98999990000', instagram: '@arenagoldeplaca', endereco: 'Av. dos Holandeses, 1000 — São Luís/MA', pix: 'reservas@arenagoldeplaca.com.br',
+    horarios: { 0: { aberto: true, abre: '07:00', fecha: '20:00' }, 1: { aberto: true, abre: '08:00', fecha: '23:00' }, 2: { aberto: true, abre: '08:00', fecha: '23:00' }, 3: { aberto: true, abre: '08:00', fecha: '23:00' }, 4: { aberto: true, abre: '08:00', fecha: '23:00' }, 5: { aberto: true, abre: '08:00', fecha: '24:00' }, 6: { aberto: true, abre: '07:00', fecha: '24:00' } },
+    slot: 60, nobreInicio: '18:00', nobreFimSemana: true, onlineStatus: 'pendente', antecedenciaMin: 1, diasOnline: 14, sinalPct: 50, accent: 'verde'
+  };
+}
+function defaultCourts() {
+  return [
+    { id: 'q1', nome: 'Campo Society 1', descricao: 'Grama sintética, 40x20m, iluminação LED', modalidades: ['Society', 'Fut7'], preco: 150, precoNobre: 200, cor: '#22C55E', ativa: true, ordem: 1 },
+    { id: 'q2', nome: 'Campo Society 2', descricao: 'Grama sintética, 35x18m, vestiário', modalidades: ['Society', 'Fut7'], preco: 130, precoNobre: 180, cor: '#3B82F6', ativa: true, ordem: 2 },
+    { id: 'q3', nome: 'Quadra de Areia', descricao: 'Areia tratada, rede oficial', modalidades: ['Vôlei de Praia', 'Futevôlei', 'Beach Tennis'], preco: 80, precoNobre: 100, cor: '#F59E0B', ativa: true, ordem: 3 }
+  ];
+}
+function mergeSettings(d) { const def = defaultSettings(); d = d || {}; const h = {}; for (let i = 0; i < 7; i++) h[i] = { ...def.horarios[i], ...((d.horarios || {})[i] || {}) }; return { ...def, ...d, horarios: h }; }
+const S = () => DB.s.settings;
+const courtsA = () => DB.s.courts.filter(c => c.ativa !== false).sort((a, b) => (a.ordem || 0) - (b.ordem || 0) || a.nome.localeCompare(b.nome));
+const courtOf = id => DB.s.courts.find(c => c.id === id) || { id, nome: 'Quadra', cor: '#64748B', preco: 0, modalidades: [] };
+const fimOf = b => m2t(t2m(b.inicio) + Number(b.duracao));
+function hoursOf(date) { const h = S().horarios[wd(date)]; if (!h || !h.aberto) return null; const a = t2m(h.abre); let f = t2m(h.fecha); if (f === 0) f = 1440; return f > a ? { abre: a, fecha: f } : null; }
+function isNobre(date, min) { const s = S(), w = wd(date); if (s.nobreFimSemana && (w === 0 || w === 6)) return true; return min >= t2m(s.nobreInicio); }
+function calcPreco(c, date, inicio, dur) { let t = 0; const st = t2m(inicio); for (let m = st; m < st + Number(dur); m += 30) t += (isNobre(date, m) ? (Number(c.precoNobre) || Number(c.preco) || 0) : (Number(c.preco) || 0)) / 2; return Math.round(t * 100) / 100; }
+const blkKey = (q, d, m) => `${q}_${d}_${m2t(m).replace(':', '')}`;
+function blocksOf(b) { const out = [], st = t2m(b.inicio); for (let m = st; m < st + Number(b.duracao); m += 30) out.push(blkKey(b.quadraId, b.data, m)); return out; }
+class ConflictError extends Error { constructor() { super('Horário ocupado'); this.conflict = true; } }
+
+/* ---------- banco: mesmo do painel (localStorage ou Firebase) ---------- */
+const DB = {
+  mode: 'local', db: null, subs: [], s: { settings: defaultSettings(), courts: [], bookings: [], slots: [] },
+  on(f) { this.subs.push(f); }, emit() { this.subs.forEach(f => { try { f(); } catch (e) { console.error(e); } }); },
+  async init() {
+    if (FIREBASE_CONFIG.apiKey && FIREBASE_CONFIG.projectId) { try { await this.initFirebase(); this.mode = 'firebase'; return; } catch (e) { console.error(e); } }
+    this.initLocal();
+  },
+  load(d) { this.s.settings = mergeSettings(d.settings); this.s.courts = d.courts || []; this.s.bookings = d.bookings || []; },
+  readLocal() { try { return JSON.parse(LS.get(LS_KEY) || 'null'); } catch (e) { return null; } },
+  initLocal() {
+    this.mode = 'local'; let d = this.readLocal();
+    if (!d) { d = { v: 1, settings: defaultSettings(), courts: defaultCourts(), bookings: [] }; LS.set(LS_KEY, JSON.stringify(d)); }
+    this.load(d);
+    window.addEventListener('storage', e => { if (e.key === LS_KEY && e.newValue) { try { this.load(JSON.parse(e.newValue)); this.emit(); } catch (_) { } } });
+  },
+  async initFirebase() {
+    const base = 'https://www.gstatic.com/firebasejs/10.12.2/';
+    for (const f of ['firebase-app-compat.js', 'firebase-firestore-compat.js']) await loadScript(base + f);
+    firebase.initializeApp(FIREBASE_CONFIG); this.db = firebase.firestore();
+    const first = (ref, fn) => new Promise(res => { let ok = false; const done = () => { if (!ok) { ok = true; res(); } }; ref.onSnapshot(s => { fn(s); this.emit(); done(); }, e => { console.error(e); done(); }); setTimeout(done, 8000); });
+    await Promise.all([
+      first(this.db.doc('config/settings'), s => { if (s.exists) this.s.settings = mergeSettings(s.data()); }),
+      first(this.db.collection('courts'), q => { this.s.courts = q.docs.map(d => d.data()); }),
+      first(this.db.collection('slots').where('date', '>=', addDays(todayDS(), -1)), q => { this.s.slots = q.docs.map(d => d.data()); })
+    ]);
+  },
+  occ(date) {
+    const map = {};
+    if (this.mode === 'local') this.s.bookings.forEach(b => { if (b.data === date && b.status !== 'cancelada') blocksOf(b).forEach(k => map[k] = 1); });
+    else this.s.slots.forEach(s => { if (s.date === date) map[`${s.courtId}_${s.date}_${s.time}`] = 1; });
+    return map;
+  },
+  async create(b) {
+    b = clean(b);
+    if (this.mode === 'firebase') {
+      const keys = blocksOf(b), ref = k => this.db.collection('slots').doc(k);
+      await this.db.runTransaction(async tx => {
+        const snaps = await Promise.all(keys.map(k => tx.get(ref(k))));
+        if (snaps.some(s => s.exists)) throw new ConflictError();
+        tx.set(this.db.collection('bookings').doc(b.id), b);
+        keys.forEach(k => tx.set(ref(k), { courtId: b.quadraId, date: b.data, time: k.split('_').pop(), bookingId: b.id }));
+      });
+      return;
+    }
+    const d = this.readLocal() || { v: 1, settings: this.s.settings, courts: this.s.courts, bookings: [] };
+    const busy = new Set(); (d.bookings || []).forEach(x => { if (x.status !== 'cancelada') blocksOf(x).forEach(k => busy.add(k)); });
+    if (blocksOf(b).some(k => busy.has(k))) { this.load(d); throw new ConflictError(); }
+    d.bookings = [...(d.bookings || []), b]; d.v = 1; LS.set(LS_KEY, JSON.stringify(d)); this.load(d); this.emit();
+  }
+};
+
+/* ---------- origem (UTM / referrer) e Pixel ---------- */
+const P = new URLSearchParams(location.search);
+const UTM = (() => {
+  const u = { source: P.get('utm_source') || '', medium: P.get('utm_medium') || '', campaign: P.get('utm_campaign') || '', content: P.get('utm_content') || '' };
+  if (!u.source && P.get('fbclid')) u.source = 'facebook/instagram';
+  if (!u.source && P.get('gclid')) u.source = 'google ads';
+  if (!u.source && document.referrer) { try { const h = new URL(document.referrer).hostname.replace(/^www\.|^l\.|^lm\.|^m\./, ''); if (h && h !== location.hostname) u.source = h; } catch (_) { } }
+  return u;
+})();
+function pixel(ev, data) { try { if (window.fbq) window.fbq('track', ev, data || {}); } catch (_) { } }
+if (META_PIXEL_ID) {
+  !function (f, b, e, v, n, t, s) { if (f.fbq) return; n = f.fbq = function () { n.callMethod ? n.callMethod.apply(n, arguments) : n.queue.push(arguments); }; if (!f._fbq) f._fbq = n; n.push = n; n.loaded = !0; n.version = '2.0'; n.queue = []; t = b.createElement(e); t.async = !0; t.src = v; s = b.getElementsByTagName(e)[0]; s.parentNode.insertBefore(t, s); }(window, document, 'script', 'https://connect.facebook.net/en_US/fbevents.js');
+  window.fbq('init', META_PIXEL_ID); window.fbq('track', 'PageView');
+}
+
+/* ---------- estado da tela ---------- */
+const me = (() => { try { return JSON.parse(LS.get(LS_ME) || '{}'); } catch (e) { return {}; } })();
+const R = { tab: 'reservar', mod: '', date: '', dur: 0, time: '', court: '', form: { nome: me.nome || '', tel: me.tel ? fmtPhone(me.tel) : '', obs: '', lembrar: true }, done: null, sending: false, inited: false };
+const mine = () => { try { return JSON.parse(LS.get(LS_MINE) || '[]'); } catch (e) { return []; } };
+const saveMine = L => LS.set(LS_MINE, JSON.stringify(L.slice(-40)));
+const modCourts = () => courtsA().filter(c => (c.modalidades || []).includes(R.mod)).filter(c => { const q = P.get('quadra'); return !q || c.id === q || norm(c.nome) === norm(q); });
+
+function initState() {
+  const cs = courtsA(), mods = [...new Set(cs.flatMap(c => c.modalidades || []))];
+  if (!R.inited) {
+    R.inited = true; const pm = P.get('modalidade'); if (pm) R.mod = mods.find(m => norm(m) === norm(pm)) || '';
+    const pd = P.get('data'); if (pd && /^\d{4}-\d{2}-\d{2}$/.test(pd)) R.date = pd;
+    if (!R.mod && mods.length === 1) R.mod = mods[0];
+  }
+  if (R.mod && !mods.includes(R.mod)) R.mod = '';
+  if (!R.dur) R.dur = Math.max(60, Number(S().slot) || 60);
+  const days = dayList(); if (!days.includes(R.date)) R.date = days.find(d => hoursOf(d) && (!R.mod || freeCount(d) > 0)) || days[0];
+  return mods;
+}
+const dayList = () => Array.from({ length: Number(S().diasOnline) || 14 }, (_, i) => addDays(todayDS(), i));
+function slotsFor(date) {
+  const h = hoursOf(date); if (!h || !R.mod) return [];
+  const cs = modCourts(), occ = DB.occ(date), step = Number(S().slot) || 60, limite = Date.now() + (Number(S().antecedenciaMin) || 0) * 3600000, out = [];
+  for (let m = h.abre; m + R.dur <= h.fecha; m += step) {
+    const dt = fromDS(date); dt.setMinutes(m);
+    const free = cs.filter(c => { for (let x = m; x < m + R.dur; x += 30) if (occ[blkKey(c.id, date, x)]) return false; return true; });
+    out.push({ t: m2t(m), m, free, past: dt.getTime() < limite });
+  }
+  return out;
+}
+const freeCount = d => slotsFor(d).filter(x => !x.past && x.free.length).length;
+
+/* ---------- render ---------- */
+const app = $('#app');
+function render() {
+  const ae = document.activeElement, fid = ae && ae.id && app.contains(ae) ? ae.id : null; let sel = null;
+  try { if (fid && typeof ae.selectionStart === 'number') sel = [ae.selectionStart, ae.selectionEnd]; } catch (_) { }
+  const s = S(); document.documentElement.style.setProperty('--ac', ACCENTS[s.accent] || s.accent || '#22C55E');
+  document.title = `Reservar horário · ${s.nome}`;
+  const mods = initState();
+  app.innerHTML = topBar() + (R.tab === 'minhas' ? vMine() : R.done ? vDone() : hero() + vMain(mods)) + `<footer class="foot">${esc(s.nome)} · Reservas online</footer>`;
+  const f = $('#rf'); if (f) f.onsubmit = e => { e.preventDefault(); submit(); };
+  if (fid) { const el = document.getElementById(fid); if (el) { el.focus(); try { if (sel) el.setSelectionRange(sel[0], sel[1]); } catch (_) { } } }
+}
+let rT; const scheduleRender = () => { clearTimeout(rT); rT = setTimeout(render, 40); };
+
+function topBar() {
+  const s = S(), n = mine().filter(b => b.data >= todayDS()).length;
+  return `<header class="top"><div class="top-in"><div class="brand"><div class="logo">${icon('ball')}</div><div><b>${esc(s.nome)}</b><small>${esc(s.slogan || 'Reservas online')}</small></div></div>
+    <nav class="tabs"><button class="${R.tab === 'reservar' ? 'on' : ''}" data-act="tab" data-v="reservar">${icon('cal', 'xs')} Reservar</button><button class="${R.tab === 'minhas' ? 'on' : ''}" data-act="tab" data-v="minhas">${icon('list', 'xs')} Minhas${n ? ` <em>${n}</em>` : ''}</button></nav></div></header>`;
+}
+function openStatus() {
+  const T = todayDS(), h = hoursOf(T), N = nowMin();
+  if (h && N >= h.abre && N < h.fecha) return `<span class="open">${icon('clock')} Aberto agora · até ${m2t(h.fecha === 1440 ? 0 : h.fecha)}</span>`;
+  for (let i = 0; i < 8; i++) { const d = addDays(T, i), x = hoursOf(d); if (x && (i > 0 || N < x.abre)) return `<span class="closed">${icon('clock')} Fechado agora · abre ${i === 0 ? 'hoje' : i === 1 ? 'amanhã' : DIAS[wd(d)].toLowerCase()} às ${m2t(x.abre)}</span>`; }
+  return '';
+}
+function hero() {
+  const s = S();
+  return `<section class="hero"><svg class="pitch" viewBox="0 0 400 260" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="10" y="10" width="380" height="240" rx="6" stroke-opacity=".35"/><path d="M200 10v240" stroke-opacity=".35"/><circle cx="200" cy="130" r="42" stroke-opacity=".35"/><circle cx="200" cy="130" r="3" fill="currentColor" fill-opacity=".5"/><rect x="10" y="80" width="56" height="100" stroke-opacity=".3"/><rect x="334" y="80" width="56" height="100" stroke-opacity=".3"/></svg>
+    <div class="hero-in"><h1>Reserve seu <span>horário</span></h1><p>Escolha a modalidade, o dia e um horário livre. Sua reserva entra na hora na agenda da ${esc(s.nome)}.</p>
+    <div class="info">${openStatus()}${s.endereco ? `<span>${icon('pin')} ${esc(s.endereco)}</span>` : ''}${s.instagram ? `<span>${icon('insta')} ${esc(s.instagram)}</span>` : ''}${s.whatsapp ? `<a href="${waLink(s.whatsapp, 'Olá! Gostaria de informações sobre horários.')}" target="_blank" rel="noopener"><span>${icon('wa')} ${fmtPhone(s.whatsapp)}</span></a>` : ''}</div></div></section>`;
+}
+function vMain(mods) {
+  const s = S(), T = todayDS(), cs = courtsA();
+  if (!cs.length) return `<main class="wrap"><div class="step"><div class="empty">${icon('ball')}<b>Agenda indisponível</b><span>Nenhuma quadra disponível no momento. Fale com a gente no WhatsApp.</span></div></div></main>`;
+  // validar seleção com dados ao vivo
+  let lost = false;
+  if (R.time) { const sl = slotsFor(R.date).find(x => x.t === R.time); if (!sl || sl.past || !sl.free.length) { R.time = ''; R.court = ''; lost = true; } else if (R.court && !sl.free.some(c => c.id === R.court)) { R.court = ''; lost = true; } }
+  if (lost && !R.sending) setTimeout(() => toast('O horário escolhido acabou de ser reservado por outra pessoa. Escolha outro.', 'error'), 0);
+  const slots = slotsFor(R.date), cur = slots.find(x => x.t === R.time);
+  if (cur && !R.court && cur.free.length === 1) R.court = cur.free[0].id;
+  const minPrice = c => Math.min(Number(c.preco) || 0, Number(c.precoNobre) || Number(c.preco) || 0);
+  // passo 1
+  const s1 = `<section class="step ${R.mod ? 'done' : ''}" id="st1"><h2><span class="n">${R.mod ? icon('check', 'xs') : 1}</span> Modalidade</h2><div class="mods">${mods.map(m => { const q = cs.filter(c => c.modalidades.includes(m)); return `<button class="mod ${m === R.mod ? 'on' : ''}" data-act="mod" data-v="${esc(m)}">${icon(modIcon(m))}<b>${esc(m)}</b><small>${q.length} ${q.length === 1 ? 'espaço' : 'espaços'} · a partir de ${BRL(Math.min(...q.map(minPrice)))}/h</small></button>`; }).join('')}</div></section>`;
+  // passo 2
+  const s2 = `<section class="step ${R.mod ? 'done' : 'lock'}" id="st2"><h2><span class="n">${R.mod ? icon('check', 'xs') : 2}</span> Dia <span class="sub">${fmtDLong(R.date)}</span></h2><div class="days">${dayList().map(d => { const h = hoursOf(d), n = h && R.mod ? freeCount(d) : 0; return `<button class="day ${d === R.date ? 'on' : ''} ${n ? '' : 'full'}" ${h ? '' : 'disabled'} data-act="date" data-v="${d}"><small>${d === T ? 'Hoje' : d === addDays(T, 1) ? 'Amanhã' : DIAS_C[wd(d)]}</small><b>${fromDS(d).getDate()}</b><em>${!h ? 'Fechado' : !R.mod ? MESES_C[fromDS(d).getMonth()] : n ? `${n} livre${n > 1 ? 's' : ''}` : 'Esgotado'}</em></button>`; }).join('')}</div></section>`;
+  // passo 3
+  let body3;
+  if (!hoursOf(R.date)) body3 = `<div class="empty">${icon('moon')}<b>Fechado neste dia</b><span>Escolha outra data.</span></div>`;
+  else {
+    const vis = slots.filter(x => !(x.past && R.date === T));
+    const groups = [['Manhã', 'sun', x => x.m < 720], ['Tarde', 'sun', x => x.m >= 720 && x.m < 1080], ['Noite', 'moon', x => x.m >= 1080]];
+    body3 = vis.length ? groups.map(([g, ic, f]) => { const L = vis.filter(f); if (!L.length) return ''; return `<div class="period"><h4>${icon(ic, 'xs')} ${g}</h4><div class="times">${L.map(x => { const ok = !x.past && x.free.length; const p = ok ? Math.min(...x.free.map(c => calcPreco(c, R.date, x.t, R.dur))) : 0; return `<button class="time ${x.t === R.time ? 'on' : ''}" ${ok ? '' : 'disabled'} data-act="time" data-v="${x.t}"><b>${x.t}</b><small>${ok ? BRL(p) : x.past ? 'Encerrado' : 'Esgotado'}</small></button>`; }).join('')}</div></div>`; }).join('')
+      : `<div class="empty">${icon('clock')}<b>Sem horários hoje</b><span>Os horários de hoje já passaram. Escolha outro dia.</span></div>`;
+    if (vis.length && !vis.some(x => !x.past && x.free.length)) body3 += `<p class="hint" style="margin-top:12px">Dia lotado para ${durLabel(R.dur)}. Tente outra duração ou outro dia.</p>`;
+  }
+  const s3 = `<section class="step ${R.time ? 'done' : R.mod ? '' : 'lock'}" id="st3"><h2><span class="n">${R.time ? icon('check', 'xs') : 3}</span> Horário</h2><div class="row"><span class="muted" style="font-size:13px">Quanto tempo de jogo?</span><div class="seg">${[60, 90, 120].map(x => `<button class="${R.dur === x ? 'on' : ''}" data-act="dur" data-v="${x}">${durLabel(x)}</button>`).join('')}</div></div>${body3}</section>`;
+  // passo 4
+  let s4 = '';
+  if (R.time && cur) {
+    const L = modCourts();
+    s4 = `<section class="step ${R.court ? 'done' : ''}" id="st4"><h2><span class="n">${R.court ? icon('check', 'xs') : 4}</span> ${L.length > 1 ? 'Escolha a quadra' : 'Quadra'} <span class="sub">${R.time} – ${m2t(t2m(R.time) + R.dur)}</span></h2><div class="courts">${L.map(c => { const ok = cur.free.some(x => x.id === c.id); return `<button class="court ${c.id === R.court ? 'on' : ''}" style="--c:${c.cor}" ${ok ? '' : 'disabled'} data-act="court" data-v="${c.id}"><span class="bar"></span><span><b>${esc(c.nome)}</b><small>${ok ? esc(c.descricao || (c.modalidades || []).join(' · ')) : 'Ocupada nesse horário'}</small></span><span class="p">${ok ? `<b>${BRL(calcPreco(c, R.date, R.time, R.dur))}</b><small>${durLabel(R.dur)}</small>` : ''}</span></button>`; }).join('')}</div></section>`;
+  }
+  // passo 5
+  let s5 = '';
+  if (R.time && R.court) {
+    s5 = `<section class="step" id="st5"><h2><span class="n">5</span> Seus dados</h2><form id="rf" class="form" autocomplete="on">
+      <div class="g2"><label>Nome do responsável ou do time<input id="fN" data-f="nome" value="${esc(R.form.nome)}" placeholder="Seu nome" autocomplete="name" required></label><label>WhatsApp com DDD<input id="fT" data-f="tel" inputmode="tel" value="${esc(R.form.tel)}" placeholder="(98) 99999-9999" autocomplete="tel" required></label></div>
+      <label>Observação (opcional)<textarea id="fO" data-f="obs" rows="2" placeholder="Ex.: aniversário, número de jogadores...">${esc(R.form.obs)}</textarea></label>
+      <label class="chk"><input type="checkbox" id="fL" data-f="lembrar" ${R.form.lembrar ? 'checked' : ''}> Lembrar meus dados neste aparelho</label>
+      <button class="btn primary lg block" type="submit" ${R.sending ? 'disabled' : ''}>${icon('check')} ${R.sending ? 'Enviando...' : (s.onlineStatus === 'confirmada' ? 'Confirmar reserva' : 'Reservar horário')}</button>
+      <p class="hint">${s.onlineStatus === 'confirmada' ? 'O horário é seu assim que você confirmar.' : 'O horário fica reservado para você na hora e a confirmação chega pelo WhatsApp.'}${Number(s.sinalPct) > 0 ? ` Para garantir, é pedido um sinal de ${s.sinalPct}% via PIX.` : ''}</p></form></section>`;
+  }
+  return `<main class="wrap"><div class="steps">${s1}${s2}${s3}${s4}${s5}</div><aside class="side">${summary()}</aside></main>${bottomBar()}`;
+}
+function sel() { const c = R.court ? courtOf(R.court) : null; const v = c && R.time ? calcPreco(c, R.date, R.time, R.dur) : 0; return { c, v, sinal: Math.round(v * (Number(S().sinalPct) || 0)) / 100 }; }
+function nextLabel() { return !R.mod ? 'Escolha a modalidade' : !R.time ? 'Escolha o horário' : !R.court ? 'Escolha a quadra' : (S().onlineStatus === 'confirmada' ? 'Confirmar reserva' : 'Reservar horário'); }
+function summary() {
+  const { c, v, sinal } = sel(), row = (k, val) => `<dt>${k}</dt><dd class="${val ? '' : 'empty'}">${val || '—'}</dd>`;
+  return `<div class="card sum"><h3>Resumo da reserva</h3><dl>${row('Modalidade', esc(R.mod))}${row('Dia', R.date ? `${DIAS_C[wd(R.date)]}, ${fmtD(R.date)}` : '')}${row('Horário', R.time ? `${R.time} – ${m2t(t2m(R.time) + R.dur)}` : '')}${row('Duração', durLabel(R.dur))}${row('Quadra', c ? esc(c.nome) : '')}</dl>
+    <div class="total"><div><small>Total</small><br><b>${BRL(v)}</b></div>${sinal > 0 ? `<div class="sinal">Sinal ${S().sinalPct}%<br><b style="font-size:15px;font-family:inherit">${BRL(sinal)}</b></div>` : ''}</div>
+    <button class="btn primary block lg" data-act="next" ${R.sending ? 'disabled' : ''}>${R.sending ? 'Enviando...' : nextLabel()}</button></div>`;
+}
+function bottomBar() {
+  const { c, v } = sel();
+  return `<div class="bottom-bar"><div class="tt"><small>${R.time ? `${DIAS_C[wd(R.date)]} ${fmtD(R.date).slice(0, 5)} · ${R.time}${c ? ' · ' + esc(c.nome) : ''}` : 'Escolha modalidade, dia e horário'}</small><b>${v ? BRL(v) : '—'}</b></div><button class="btn primary" data-act="next" ${R.sending ? 'disabled' : ''}>${R.sending ? 'Enviando...' : nextLabel()}</button></div>`;
+}
+function vDone() {
+  const b = R.done, s = S(), c = courtOf(b.quadraId), conf = b.status === 'confirmada', code = '#' + b.id.slice(-6).toUpperCase(), sinal = Math.round(b.valor * (Number(s.sinalPct) || 0)) / 100;
+  const msg = `Olá! Acabei de ${conf ? 'reservar' : 'fazer uma reserva'} pelo link:\n\n👤 ${b.cliente}\n🏟️ ${c.nome} · ${b.modalidade}\n📅 ${fmtDLong(b.data)} (${fmtD(b.data)})\n⏰ ${b.inicio} às ${fimOf(b)}\n💰 ${BRL(b.valor)}\nCódigo: ${code}${sinal > 0 ? `\n\nSegue o comprovante do sinal (${BRL(sinal)}).` : ''}`;
+  const st = fromDS(b.data); st.setMinutes(t2m(b.inicio)); const en = new Date(st.getTime() + b.duracao * 60000);
+  const g = d => `${d.getFullYear()}${pad(d.getMonth() + 1)}${pad(d.getDate())}T${pad(d.getHours())}${pad(d.getMinutes())}00`;
+  let tz = ''; try { tz = Intl.DateTimeFormat().resolvedOptions().timeZone; } catch (_) { }
+  const gcal = `https://calendar.google.com/calendar/render?action=TEMPLATE&text=${encodeURIComponent(`${b.modalidade} · ${s.nome}`)}&dates=${g(st)}/${g(en)}${tz ? '&ctz=' + encodeURIComponent(tz) : ''}&location=${encodeURIComponent(s.endereco || '')}&details=${encodeURIComponent(`${c.nome} · Código ${code}`)}`;
+  return `<div class="done-wrap"><div class="ticket"><div class="t-top"><div class="done-ic">${icon('check')}</div><h2>${conf ? 'Reserva confirmada!' : 'Horário reservado!'}</h2><p class="muted">${conf ? 'Seu horário está garantido na agenda.' : 'Seu horário já está guardado na agenda. A confirmação chega pelo WhatsApp.'}</p></div>
+    <div class="t-body"><div class="wide"><small>Data</small><b>${fmtDLong(b.data)}</b></div><div><small>Horário</small><b>${b.inicio} – ${fimOf(b)}</b></div><div><small>Duração</small><b>${durLabel(b.duracao)}</b></div><div><small>Quadra</small><b>${esc(c.nome)}</b></div><div><small>Modalidade</small><b>${esc(b.modalidade)}</b></div><div><small>Valor</small><b>${BRL(b.valor)}</b></div><div><small>Código</small><b>${code}</b></div></div>
+    <div class="t-cut"></div><div class="t-foot">
+      ${s.pix && sinal > 0 ? `<div class="pix">Envie o sinal de <b>${BRL(sinal)}</b> (${s.sinalPct}%) via PIX e mande o comprovante no WhatsApp:<div class="pix-key"><code>${esc(s.pix)}</code><button class="btn sm" data-act="copy" data-v="${esc(s.pix)}">${icon('copy', 'xs')} Copiar</button></div></div>` : ''}
+      ${s.whatsapp ? `<a class="btn wa lg block" href="${waLink(s.whatsapp, msg)}" target="_blank" rel="noopener">${icon('wa')} Enviar no WhatsApp</a>` : ''}
+      <div class="g-btns"><a class="btn" href="${gcal}" target="_blank" rel="noopener">${icon('cal', 'xs')} Google Agenda</a><button class="btn" data-act="again">${icon('plus', 'xs')} Nova reserva</button></div>
+    </div></div></div>`;
+}
+function vMine() {
+  const T = todayDS(), s = S(), L = mine().sort((a, b) => (a.data + a.inicio).localeCompare(b.data + b.inicio));
+  const fut = L.filter(b => b.data >= T), past = L.filter(b => b.data < T).reverse().slice(0, 10);
+  const live = b => DB.mode === 'local' ? (DB.s.bookings.find(x => x.id === b.id) || b) : b;
+  const card = (b0, isPast) => {
+    const b = live(b0), c = courtOf(b.quadraId), code = '#' + b.id.slice(-6).toUpperCase();
+    const tag = b.status === 'cancelada' ? '<span class="tag bad">Desmarcada</span>' : b.status === 'confirmada' ? '<span class="tag ok">Confirmada</span>' : '<span class="tag warn">Aguardando confirmação</span>';
+    const base = `${b.modalidade} · ${fmtDLong(b.data)} (${fmtD(b.data)}), ${b.inicio} às ${fimOf(b)} · ${c.nome} · código ${code}`;
+    return `<div class="mb ${isPast ? 'past' : ''}" style="--c:${c.cor}"><div class="mb-h"><div><b>${fmtDLong(b.data)}</b><small>${b.inicio} – ${fimOf(b)} · ${esc(c.nome)} · ${esc(b.modalidade)} · ${BRL(b.valor)} · ${code}</small></div>${tag}</div>
+      ${isPast ? '' : `<div class="mb-a">${s.whatsapp ? `<a class="btn sm wa" href="${waLink(s.whatsapp, `Olá! Sobre minha reserva: ${base}.`)}" target="_blank" rel="noopener">${icon('wa', 'xs')} Falar sobre a reserva</a>${b.status !== 'cancelada' ? `<a class="btn sm ghost" href="${waLink(s.whatsapp, `Olá! Preciso desmarcar minha reserva: ${base}. Nome: ${b.cliente}.`)}" target="_blank" rel="noopener">Pedir para desmarcar</a>` : ''}` : ''}<button class="btn sm ghost" data-act="forget" data-v="${b.id}" title="Remover da lista">${icon('x', 'xs')}</button></div>`}</div>`;
+  };
+  return `<div class="mine"><h1>Minhas reservas</h1><p class="muted">Reservas feitas neste aparelho. Para desmarcar ou mudar, fale com a gente pelo WhatsApp.</p>
+    ${fut.length ? fut.map(b => card(b, false)).join('') : `<div class="card"><div class="empty">${icon('cal')}<b>Nenhuma reserva futura</b><span>Quando você reservar por aqui, ela aparece nesta lista.</span><button class="btn primary" data-act="tab" data-v="reservar" style="margin-top:8px">${icon('plus', 'xs')} Reservar horário</button></div></div>`}
+    ${past.length ? `<h4 class="muted" style="margin-top:8px">Anteriores</h4>${past.map(b => card(b, true)).join('')}` : ''}</div>`;
+}
+
+/* ---------- envio ---------- */
+async function submit() {
+  if (R.sending) return;
+  if (!R.mod || !R.time || !R.court) return next();
+  const nome = R.form.nome.trim(), tel = onlyDigits(R.form.tel);
+  if (nome.length < 2) { toast('Informe seu nome', 'error'); const e = $('#fN'); if (e) e.focus(); return; }
+  if (tel.length < 10) { toast('Informe um WhatsApp válido com DDD', 'error'); const e = $('#fT'); if (e) e.focus(); return; }
+  const c = courtOf(R.court), now = Date.now(), s = S();
+  const b = { id: uid(), tipo: 'reserva', quadraId: c.id, modalidade: R.mod, data: R.date, inicio: R.time, duracao: R.dur, cliente: nome, telefone: tel, valor: calcPreco(c, R.date, R.time, R.dur), pagamento: 'pendente', valorPago: 0, forma: 'PIX', obs: R.form.obs.trim(), status: s.onlineStatus === 'confirmada' ? 'confirmada' : 'pendente', origem: 'online', serieId: '', presenca: '', criadoEm: now, atualizadoEm: now, canceladoEm: 0, motivoCancel: '', utm: UTM };
+  R.sending = true; render();
+  try {
+    await DB.create(b);
+    if (R.form.lembrar) LS.set(LS_ME, JSON.stringify({ nome, tel })); else LS.set(LS_ME, '{}');
+    saveMine([...mine(), b]); R.done = b; R.time = ''; R.court = ''; R.form.obs = '';
+    pixel('Schedule', { value: b.valor, currency: 'BRL', content_name: b.modalidade });
+  } catch (err) {
+    if (!(err && err.conflict)) console.error(err);
+    if (err && err.conflict) { R.time = ''; R.court = ''; toast('Esse horário acabou de ser reservado por outra pessoa. Escolha outro.', 'error'); }
+    else toast('Não foi possível concluir agora. Tente novamente ou chame no WhatsApp.', 'error');
+  }
+  R.sending = false; render(); if (R.done) try { window.scrollTo({ top: 0, behavior: 'smooth' }); } catch (_) { }
+}
+function scrollToId(id) { setTimeout(() => { const el = document.getElementById(id); if (el && el.scrollIntoView) el.scrollIntoView({ behavior: 'smooth', block: 'start' }); }, 40); }
+function next() {
+  if (!R.mod) return scrollToId('st1'); if (!R.time) return scrollToId('st3'); if (!R.court) return scrollToId('st4');
+  const f = $('#rf'); if (!R.form.nome.trim() || onlyDigits(R.form.tel).length < 10) { scrollToId('st5'); const e = !R.form.nome.trim() ? $('#fN') : $('#fT'); if (e) setTimeout(() => e.focus(), 300); if (f) submit(); return; }
+  submit();
+}
+
+/* ---------- eventos ---------- */
+const A = {
+  tab(el) { R.tab = el.dataset.v; if (R.tab === 'reservar') R.done = null; render(); try { window.scrollTo(0, 0); } catch (_) { } },
+  mod(el) { R.mod = el.dataset.v; R.time = ''; R.court = ''; render(); scrollToId('st2'); },
+  date(el) { R.date = el.dataset.v; R.time = ''; R.court = ''; render(); },
+  dur(el) { R.dur = Number(el.dataset.v); R.time = ''; R.court = ''; render(); },
+  time(el) { R.time = el.dataset.v; R.court = ''; render(); scrollToId(R.court ? 'st5' : 'st4'); },
+  court(el) { R.court = el.dataset.v; render(); scrollToId('st5'); },
+  next() { next(); },
+  again() { R.done = null; R.tab = 'reservar'; render(); try { window.scrollTo(0, 0); } catch (_) { } },
+  copy(el) { copyText(el.dataset.v); },
+  forget(el) { saveMine(mine().filter(b => b.id !== el.dataset.v)); render(); }
+};
+document.addEventListener('click', e => { const el = e.target.closest('[data-act]'); if (!el || !A[el.dataset.act]) return; e.preventDefault(); A[el.dataset.act](el, e); });
+document.addEventListener('input', e => {
+  const el = e.target, k = el.dataset && el.dataset.f; if (!k) return;
+  if (k === 'tel') { const v = fmtPhone(el.value); if (v !== el.value) el.value = v; }
+  R.form[k] = el.type === 'checkbox' ? el.checked : el.value;
+});
+document.addEventListener('change', e => { const el = e.target; if (el.dataset && el.dataset.f === 'lembrar') R.form.lembrar = el.checked; });
+DB.on(scheduleRender);
+setInterval(() => { if (!(document.activeElement && /INPUT|TEXTAREA/.test(document.activeElement.tagName))) render(); }, 60000);
+DB.init().then(render).catch(err => { console.error(err); app.innerHTML = `<div class="boot"><div class="empty">${icon('alert')}<b>Não foi possível carregar a agenda</b><span>Tente novamente em instantes.</span></div></div>`; });
+</script>
+</body>
+</html>

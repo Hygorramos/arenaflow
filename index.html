@@ -1,0 +1,1526 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#090D12">
+<title>ArenaFlow — Agenda de Quadras</title>
+<meta name="claude:search" content="Sistema de agendamento para campos de futebol society, fut7, vôlei e quadras de areia. O dono vê uma grade de horários por dia e por quadra, cria reservas, mensalistas e bloqueios, desmarca liberando o horário, controla pagamentos, clientes e financeiro. Inclui página pública onde o cliente escolhe modalidade, dia e horário livre. Tema escuro estilo painel esportivo.">
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{--bg:#090D12;--bg2:#0D1218;--panel:#111821;--panel2:#16202B;--panel3:#1C2835;--line:#1F2B38;--line2:#2A3949;--tx:#E7EDF4;--mut:#93A3B5;--mut2:#627386;--ac:#22C55E;--warn:#F59E0B;--danger:#EF4444;--info:#3B82F6;--rowh:30px;--shadow:0 12px 34px rgba(0,0,0,.4);--fh:'Barlow Condensed','Inter',system-ui,sans-serif}
+html,body{background:var(--bg);color:var(--tx);font:14px/1.45 'Inter',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;-webkit-font-smoothing:antialiased}
+a{color:inherit;text-decoration:none}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
+input,select,textarea{font:inherit;color:var(--tx)}
+code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace}
+.ic{width:18px;height:18px;flex:none}.ic.xs{width:13px;height:13px}
+::-webkit-scrollbar{width:10px;height:10px}::-webkit-scrollbar-thumb{background:var(--line2);border-radius:10px;border:2px solid var(--bg)}::-webkit-scrollbar-track{background:transparent}
+.muted{color:var(--mut)}.sm{font-size:12.5px}.mb{margin-bottom:14px}
+
+/* ---------- shell ---------- */
+.shell{display:flex;min-height:100vh}
+.sidebar{width:248px;flex:none;background:linear-gradient(180deg,var(--bg2),var(--bg));border-right:1px solid var(--line);display:flex;flex-direction:column;padding:18px 14px;position:sticky;top:0;height:100vh;z-index:40;overflow-y:auto}
+.brand{display:flex;align-items:center;gap:11px;padding:4px 6px 18px}
+.brand .logo{width:40px;height:40px;border-radius:11px;display:grid;place-items:center;background:color-mix(in srgb,var(--ac) 18%,transparent);color:var(--ac);border:1px solid color-mix(in srgb,var(--ac) 38%,transparent);flex:none}
+.brand .logo .ic{width:22px;height:22px}
+.brand b{display:block;font-family:var(--fh);font-size:19px;letter-spacing:.3px;line-height:1.1;text-transform:uppercase}
+.brand small{color:var(--mut2);font-size:11.5px}
+.brand.big .logo{width:50px;height:50px;border-radius:14px}.brand.big .logo .ic{width:28px;height:28px}.brand.big b{font-size:24px}
+nav{display:flex;flex-direction:column;gap:2px}
+.nav{display:flex;align-items:center;gap:11px;padding:10px 12px;border-radius:10px;color:var(--mut);font-weight:500;width:100%;text-align:left;transition:.15s}
+.nav:hover{background:var(--panel);color:var(--tx)}
+.nav.active{background:color-mix(in srgb,var(--ac) 14%,transparent);color:var(--ac)}
+.nav .pill{margin-left:auto;font-style:normal;background:var(--warn);color:#111;font-size:11px;font-weight:800;border-radius:20px;padding:1px 7px}
+.side-foot{margin-top:auto;display:flex;flex-direction:column;gap:2px;border-top:1px solid var(--line);padding-top:12px}
+.mode-badge{font-size:11.5px;padding:6px 12px;color:var(--mut2)}.mode-badge.firebase{color:var(--ac)}.mode-badge.local{color:var(--warn)}
+.main{flex:1;min-width:0;display:flex;flex-direction:column}
+.topbar{display:flex;align-items:center;gap:12px;padding:14px 26px;border-bottom:1px solid var(--line);position:sticky;top:0;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(10px);z-index:30;min-height:66px}
+.topbar h1{font-family:var(--fh);font-size:26px;font-weight:700;letter-spacing:.3px;text-transform:uppercase}
+.top-actions{margin-left:auto;display:flex;gap:8px;flex-wrap:wrap}
+.content{padding:22px 26px 60px}
+.icon-btn.only-mobile{display:none}.backdrop{display:none}
+
+/* ---------- buttons / inputs ---------- */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;height:38px;padding:0 15px;border-radius:10px;background:var(--panel2);border:1px solid var(--line2);font-weight:600;font-size:13.5px;white-space:nowrap;transition:.15s;cursor:pointer}
+.btn:hover{border-color:var(--mut2);background:var(--panel3)}
+.btn.primary{background:var(--ac);border-color:var(--ac);color:#06110A}.btn.primary:hover{filter:brightness(1.08)}
+.btn.ghost{background:transparent}
+.btn.danger{background:var(--danger);border-color:var(--danger);color:#fff}
+.btn.wa{background:#1FAF55;border-color:#1FAF55;color:#fff}.btn.wa:hover{filter:brightness(1.08)}
+.danger-t{color:#F87171!important}
+.btn.sm{height:31px;padding:0 11px;font-size:12.5px;border-radius:8px}.btn.sm .ic{width:15px;height:15px}
+.btn.block{width:100%}.btn.lg{height:50px;font-size:15px}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.icon-btn{width:36px;height:36px;display:grid;place-items:center;border-radius:9px;border:1px solid var(--line2);background:var(--panel2);flex:none}
+.icon-btn:hover{background:var(--panel3)}
+.inp,.form input:not([type=checkbox]):not([type=radio]):not([type=color]),.form select,.form textarea,.filters input,.filters select{background:var(--bg2);border:1px solid var(--line2);border-radius:10px;height:40px;padding:0 12px;width:100%;outline:none;transition:border-color .15s,box-shadow .15s}
+.inp{height:36px}
+textarea{height:auto!important;padding:10px 12px!important;resize:vertical;line-height:1.45}
+input:focus,select:focus,textarea:focus{border-color:var(--ac)!important;box-shadow:0 0 0 3px color-mix(in srgb,var(--ac) 20%,transparent)}
+input[type=date],input[type=month],input[type=time]{color-scheme:dark}
+select option{background:var(--panel)}
+.form{display:flex;flex-direction:column;gap:14px}
+.form label,.lbl{display:flex;flex-direction:column;gap:6px;font-size:12.5px;color:var(--mut);font-weight:500}
+.fgrid{display:grid;gap:12px}.c2{grid-template-columns:1fr 1fr}.c3{grid-template-columns:repeat(3,1fr)}.c4{grid-template-columns:repeat(4,1fr)}
+.chk{flex-direction:row!important;align-items:center;gap:9px!important;color:var(--tx)!important;cursor:pointer;font-size:13.5px!important;display:flex}
+.chk input{width:17px;height:17px;accent-color:var(--ac);flex:none}
+.chk .ic{width:15px;height:15px;vertical-align:-3px}
+.hint{font-size:12px;color:var(--mut2)}
+.form.is-blq .only-res{display:none!important}.form:not(.is-blq) .only-blq{display:none!important}
+.rep{display:flex;align-items:flex-end;gap:10px;flex-wrap:wrap}.rep .chk{height:40px}.rep select{width:150px!important}
+.addmod{display:flex;gap:8px;margin-top:6px}.addmod input{height:34px!important}
+
+/* ---------- cards / kpis ---------- */
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px}
+.card h3{font-size:14px;font-weight:700;margin-bottom:14px;display:flex;align-items:center;gap:8px;color:var(--tx)}
+.card h3 .sub{margin-left:auto;font-weight:500;color:var(--mut2);font-size:12px}
+.card h3 .ic{color:var(--ac)}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px;margin-bottom:14px}
+.kpi{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:15px 16px;position:relative;overflow:hidden}
+.kpi .ic{position:absolute;right:14px;top:14px;color:var(--mut2)}
+.kpi small{color:var(--mut);font-size:12px;font-weight:500}
+.kpi b{display:block;font-family:var(--fh);font-size:30px;font-weight:700;margin:2px 0;letter-spacing:.3px;line-height:1.15}
+.kpi span{font-size:11.5px;color:var(--mut2)}
+.kpi.warn b{color:var(--warn)}.kpi.ac b{color:var(--ac)}
+.kpi::after{content:'';position:absolute;left:0;top:0;bottom:0;width:3px;background:var(--line2)}.kpi.ac::after{background:var(--ac)}.kpi.warn::after{background:var(--warn)}
+.cols{display:grid;grid-template-columns:1.25fr 1fr;gap:14px;margin-bottom:14px}
+.cols.eq{grid-template-columns:1fr 1fr}
+.stack{display:flex;flex-direction:column;gap:14px}
+
+/* ---------- tags ---------- */
+.tag{display:inline-flex;align-items:center;gap:4px;font-size:10.5px;font-weight:700;padding:2px 7px;border-radius:20px;background:var(--panel3);color:var(--mut);text-transform:uppercase;letter-spacing:.3px;white-space:nowrap;line-height:1.5}
+.tag.ok{background:color-mix(in srgb,var(--ac) 18%,transparent);color:var(--ac)}
+.tag.warn{background:rgba(245,158,11,.16);color:#FBBF24}
+.tag.danger{background:rgba(239,68,68,.16);color:#F87171}
+.tag.info{background:rgba(59,130,246,.16);color:#60A5FA}
+.tag.live{background:#EF4444;color:#fff;animation:pulse 1.6s infinite}
+@keyframes pulse{50%{opacity:.6}}
+
+/* ---------- agenda ---------- */
+.toolbar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px}
+.tb-group{display:flex;align-items:center;gap:6px}
+.date-title{font-family:var(--fh);font-size:23px;font-weight:600;margin:0 6px;white-space:nowrap}
+.date-title em{font-style:normal;color:var(--ac)}
+.seg{display:inline-flex;background:var(--bg2);border:1px solid var(--line2);border-radius:10px;padding:3px;flex-wrap:wrap}
+.seg button{padding:6px 13px;border-radius:7px;font-size:13px;font-weight:600;color:var(--mut)}
+.seg button.on{background:var(--panel3);color:var(--tx)}
+.seg button.on.danger{color:#F87171}
+.seg.sm button{padding:5px 10px;font-size:12px}
+.day-strip{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px;margin-bottom:12px}
+.day-pill{flex:1 0 82px;min-width:78px;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:8px 10px;display:flex;flex-direction:column;align-items:center;gap:1px;position:relative;overflow:hidden;transition:.15s}
+.day-pill:hover:not(:disabled){border-color:var(--line2)}
+.day-pill small{font-size:11px;color:var(--mut2);text-transform:uppercase;font-weight:700}
+.day-pill b{font-family:var(--fh);font-size:24px;line-height:1.1}
+.day-pill em{font-style:normal;font-size:11px;color:var(--mut)}
+.day-pill i{position:absolute;left:0;bottom:0;height:3px;width:var(--o);background:var(--ac)}
+.day-pill.on{border-color:var(--ac);background:color-mix(in srgb,var(--ac) 12%,var(--panel))}
+.day-pill.today small{color:var(--ac)}
+.day-pill.closed{opacity:.38;cursor:not-allowed}
+.sumbar{display:flex;gap:18px;flex-wrap:wrap;font-size:13px;color:var(--mut);margin-bottom:12px;align-items:center}
+.sumbar b{color:var(--tx)}
+.grid-wrap{overflow:auto;max-height:calc(100vh - 300px);min-height:440px;border:1px solid var(--line);border-radius:14px;background:var(--panel)}
+.grid{display:grid;min-width:100%;width:max-content;position:relative}
+.gh{position:sticky;top:0;z-index:6;background:var(--panel2);border-bottom:1px solid var(--line2);border-left:1px solid var(--line);padding:6px 12px;display:flex;flex-direction:column;justify-content:center;box-shadow:inset 0 3px 0 var(--c,transparent);min-width:0}
+.gh b{font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.gh small{font-size:11px;color:var(--mut2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.gh.today{background:color-mix(in srgb,var(--ac) 10%,var(--panel2))}.gh.today b{color:var(--ac)}
+.gh.corner{left:0;z-index:8;border-left:0}
+.tl{position:sticky;left:0;z-index:4;background:var(--panel);font-size:11px;color:var(--mut2);padding:3px 8px 0;text-align:right;border-right:1px solid var(--line2);font-variant-numeric:tabular-nums}
+.tl.major{border-top:1px solid var(--line);color:var(--mut)}
+.cell{border-left:1px solid var(--line);border-top:1px solid var(--line)}
+.cell.free{display:flex;align-items:flex-start;gap:6px;padding:4px 9px;font-size:11.5px;color:var(--mut2);cursor:pointer;transition:background .12s,color .12s;min-width:0}
+.cell.free .fr-add{opacity:0;color:var(--ac);display:flex}.cell.free .fr-add .ic{width:15px;height:15px}
+.cell.free .fr-p{margin-left:auto;font-weight:600;white-space:nowrap}
+.cell.free:hover{background:color-mix(in srgb,var(--ac) 9%,transparent);color:var(--tx)}.cell.free:hover .fr-add{opacity:1}
+.cell.free.nobre{background:rgba(255,255,255,.017)}.cell.free.nobre:hover{background:color-mix(in srgb,var(--ac) 9%,transparent)}
+.cell.free.past{opacity:.35}
+.cell.closed{background:repeating-linear-gradient(135deg,transparent 0 8px,rgba(255,255,255,.025) 8px 16px);display:grid;place-items:center;color:var(--mut2);font-size:12px}
+.bk{margin:2px 4px 2px 5px;border-radius:9px;background:color-mix(in srgb,var(--c) 17%,var(--panel2));border:1px solid color-mix(in srgb,var(--c) 35%,transparent);border-left:4px solid var(--c);padding:5px 8px;overflow:hidden;cursor:pointer;z-index:2;display:flex;flex-direction:column;gap:1px;min-height:0;min-width:0;transition:transform .12s,box-shadow .12s}
+.bk>*{flex-shrink:0}
+.bk:hover{transform:translateY(-1px);box-shadow:0 8px 20px rgba(0,0,0,.4);z-index:3}
+.bk-h{display:flex;align-items:center;gap:5px;font-size:12.5px;min-width:0}.bk-h b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bk-ti{margin-left:auto;display:flex;gap:4px;flex:none}
+.bk-m{font-size:11px;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bk-t{display:flex;gap:4px;flex-wrap:wrap;margin-top:auto;padding-top:2px}
+.bk.sm{flex-direction:row;align-items:center;gap:8px;padding:1px 8px}.bk.sm .bk-t{margin:0;padding:0}.bk.sm .bk-m{display:none}
+.bk.st-pendente{border-style:dashed;border-left:4px solid var(--warn);background:repeating-linear-gradient(135deg,rgba(245,158,11,.12) 0 8px,rgba(245,158,11,.05) 8px 16px)}
+.bk.bloq{--c:#64748B;background:repeating-linear-gradient(135deg,rgba(100,116,139,.22) 0 8px,rgba(100,116,139,.1) 8px 16px)}
+.nowline{position:relative;z-index:5;pointer-events:none}
+.nowline::before{content:'';position:absolute;left:0;right:0;top:var(--p);height:2px;background:#EF4444;box-shadow:0 0 10px rgba(239,68,68,.8)}
+.nowline::after{content:'';position:absolute;left:-1px;top:calc(var(--p) - 4px);width:10px;height:10px;border-radius:50%;background:#EF4444}
+.legend{display:flex;gap:16px;flex-wrap:wrap;font-size:12px;color:var(--mut2);margin-top:10px;align-items:center}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-2px}
+
+/* ---------- lists ---------- */
+.games{display:flex;flex-direction:column;gap:8px;max-height:440px;overflow:auto}
+.game{display:flex;align-items:center;gap:12px;padding:10px 12px;border-radius:11px;background:var(--panel2);border:1px solid var(--line);cursor:pointer;transition:.15s}
+.game:hover{border-color:var(--line2)}
+.game.done{opacity:.5}
+.game.live{border-color:rgba(239,68,68,.6);box-shadow:0 0 0 1px rgba(239,68,68,.25) inset}
+.g-time{display:flex;flex-direction:column;align-items:center;min-width:46px}.g-time b{font-family:var(--fh);font-size:20px;line-height:1.1}.g-time small{color:var(--mut2);font-size:11px}
+.g-bar{width:4px;align-self:stretch;border-radius:4px;background:var(--c)}
+.g-info{flex:1;min-width:0}.g-info b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.g-info small{color:var(--mut);font-size:12px}
+.g-tags{display:flex;gap:5px;flex-wrap:wrap;justify-content:flex-end}
+.pend{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:11px;background:rgba(245,158,11,.06);border:1px dashed rgba(245,158,11,.38)}
+.pend .g-info{cursor:pointer}
+.pend-actions{display:flex;gap:6px}
+.empty-state{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;padding:36px 20px;color:var(--mut);text-align:center}
+.empty-state .ic{width:34px;height:34px;color:var(--mut2)}.empty-state b{color:var(--tx);font-size:15px}
+.empty-state.sm{padding:18px}
+.bars{display:flex;flex-direction:column;gap:10px}
+.barrow{display:grid;grid-template-columns:72px 1fr 54px;align-items:center;gap:10px;font-size:12.5px;cursor:pointer}
+.bars.wide .barrow{grid-template-columns:130px 1fr 104px;cursor:default}
+.barrow span{color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.barrow b{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.bar{height:9px;background:var(--bg2);border-radius:9px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--c,var(--ac));border-radius:9px;transition:width .4s}
+.vbars{display:flex;align-items:flex-end;gap:3px;height:180px;padding-top:10px}
+.vb{flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;height:100%;justify-content:flex-end;min-width:7px}
+.vb i{width:100%;max-width:22px;background:var(--ac);border-radius:4px 4px 0 0;min-height:2px;opacity:.85}
+.vb.today i{background:var(--tx)}.vb.zero i{background:var(--line2)}
+.vb small{font-size:9.5px;color:var(--mut2)}
+
+/* ---------- tables ---------- */
+.filters{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px;align-items:center}
+.filters input,.filters select{width:auto;height:38px}
+.filters .search{position:relative;flex:1;min-width:210px}.filters .search input{width:100%;padding-left:36px}.filters .search .ic{position:absolute;left:11px;top:10px;color:var(--mut2)}
+.filters .dates{display:flex;align-items:center;gap:6px;color:var(--mut2);font-size:12px}
+.table-wrap{overflow:auto;border:1px solid var(--line);border-radius:14px;background:var(--panel);max-height:calc(100vh - 290px)}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th{text-align:left;font-size:11px;text-transform:uppercase;letter-spacing:.4px;color:var(--mut2);font-weight:700;padding:11px 14px;background:var(--panel2);border-bottom:1px solid var(--line2);position:sticky;top:0;white-space:nowrap;z-index:1}
+td{padding:10px 14px;border-bottom:1px solid var(--line);white-space:nowrap}
+tr.click{cursor:pointer}tr.click:hover td{background:var(--panel2)}
+tr.grp td{background:var(--bg2);font-size:12px;font-weight:700;color:var(--mut);padding:7px 14px;text-transform:capitalize}
+tr.cancel td{opacity:.55}tr.cancel td.nm{text-decoration:line-through}
+.num{text-align:right;font-variant-numeric:tabular-nums}
+.dot{display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--c);margin-right:7px;flex:none}
+.totals{display:flex;gap:20px;flex-wrap:wrap;padding:12px 4px;font-size:13px;color:var(--mut)}.totals b{color:var(--tx)}
+.wa-mini{color:#34D399;display:inline-flex;padding:4px;border-radius:6px}.wa-mini:hover{background:rgba(52,211,153,.12)}
+
+/* ---------- modal / toast ---------- */
+.overlay{position:fixed;inset:0;background:rgba(3,6,10,.74);backdrop-filter:blur(4px);display:grid;place-items:center;padding:20px;z-index:100;animation:fade .15s}
+.modal{background:var(--panel);border:1px solid var(--line2);border-radius:16px;width:min(520px,100%);max-height:calc(100vh - 40px);display:flex;flex-direction:column;box-shadow:var(--shadow);animation:pop .18s}
+.modal.wide{width:min(780px,100%)}
+.m-head{display:flex;align-items:center;justify-content:space-between;padding:15px 20px;border-bottom:1px solid var(--line)}
+.m-head h3{font-family:var(--fh);font-size:21px;text-transform:uppercase;letter-spacing:.3px}
+.m-body{padding:18px 20px;overflow:auto;display:flex;flex-direction:column;gap:14px}
+.m-foot{display:flex;justify-content:flex-end;gap:8px;padding-top:4px;flex-wrap:wrap}
+.m-foot.spread{justify-content:space-between}.m-foot>div{display:flex;gap:8px;flex-wrap:wrap}
+@keyframes fade{from{opacity:0}}@keyframes pop{from{opacity:0;transform:translateY(8px) scale(.98)}}
+#toast-root{position:fixed;right:20px;bottom:20px;display:flex;flex-direction:column;gap:8px;z-index:200}
+.toast{display:flex;align-items:center;gap:10px;background:var(--panel3);border:1px solid var(--line2);border-left:4px solid var(--info);padding:12px 16px;border-radius:12px;box-shadow:var(--shadow);font-size:13.5px;max-width:380px;animation:pop .2s;transition:.3s}
+.toast.ok{border-left-color:var(--ac)}.toast.ok .ic{color:var(--ac)}.toast.error{border-left-color:var(--danger)}.toast.error .ic{color:#F87171}.toast.out{opacity:0;transform:translateX(20px)}
+.det-head{display:flex;justify-content:space-between;gap:14px;flex-wrap:wrap;padding:14px 16px;border-radius:12px;background:color-mix(in srgb,var(--c) 10%,var(--panel2));border-left:4px solid var(--c)}
+.det-head small{color:var(--mut);font-size:12px}.det-head h2{font-family:var(--fh);font-size:29px;line-height:1.1;margin:2px 0}
+.det-tags{display:flex;gap:6px;flex-wrap:wrap;align-items:flex-start;max-width:320px;justify-content:flex-end}
+.det-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.det-grid>div{background:var(--bg2);border:1px solid var(--line);border-radius:10px;padding:10px 12px;min-width:0}
+.det-grid small{display:block;color:var(--mut2);font-size:11.5px}.det-grid b{font-size:14.5px}
+.warn-t{color:var(--warn)}
+.obs{background:var(--bg2);border:1px dashed var(--line2);border-radius:10px;padding:10px 12px;color:var(--mut);font-size:13px;white-space:pre-wrap}
+.det-actions{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.avail{padding:10px 13px;border-radius:10px;font-size:13px;border:1px solid var(--line2);background:var(--bg2);display:flex;flex-direction:column;gap:6px}
+.avail.ok{border-color:color-mix(in srgb,var(--ac) 40%,transparent);background:color-mix(in srgb,var(--ac) 8%,transparent);color:var(--ac)}
+.avail.bad{border-color:rgba(239,68,68,.4);background:rgba(239,68,68,.08);color:#FCA5A5}
+.avail.warn{border-color:rgba(245,158,11,.4);background:rgba(245,158,11,.08);color:#FCD34D}
+.avail .chk{font-size:12.5px!important}
+.success-banner{display:flex;align-items:center;gap:8px;padding:10px 14px;border-radius:10px;background:color-mix(in srgb,var(--ac) 14%,transparent);color:var(--ac);font-weight:600;font-size:13px}
+.radio-list{display:flex;flex-direction:column;gap:8px;background:var(--bg2);border:1px solid var(--line);border-radius:10px;padding:12px}
+
+/* ---------- quadras / config ---------- */
+.court-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:14px}
+.court{background:var(--panel);border:1px solid var(--line);border-radius:14px;overflow:hidden;display:flex;flex-direction:column}
+.court.off{opacity:.6}
+.court-top{height:6px;background:var(--c)}
+.court-body{padding:16px;display:flex;flex-direction:column;gap:10px;flex:1}
+.court h4{font-family:var(--fh);font-size:22px;text-transform:uppercase;display:flex;align-items:center;gap:8px;line-height:1.1}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.chip,.chip-chk span{padding:6px 12px;border-radius:20px;background:var(--panel2);border:1px solid var(--line2);font-size:12.5px;font-weight:600;color:var(--mut);display:inline-block;cursor:pointer;transition:.12s}
+.chip.on,.chip-chk input:checked+span{background:color-mix(in srgb,var(--ac) 16%,transparent);border-color:var(--ac);color:var(--ac)}
+.chip-chk{flex-direction:row!important}.chip-chk input{display:none}
+.prices{display:grid;grid-template-columns:1fr 1fr;gap:8px}.prices div{background:var(--bg2);border-radius:10px;padding:8px 10px}.prices small{color:var(--mut2);font-size:11px;display:block}.prices b{font-family:var(--fh);font-size:21px}
+.court-foot{display:flex;gap:6px;padding:12px 16px;border-top:1px solid var(--line)}
+.swatches{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.sw{width:32px;height:32px;border-radius:9px;background:var(--c);border:2px solid transparent;cursor:pointer;display:block}
+.sw.on,.sw-l input:checked+.sw{border-color:#fff;box-shadow:0 0 0 2px var(--c)}
+.sw-l{flex-direction:row!important;cursor:pointer}.sw-l input[type=radio]{display:none}
+.sw-l input[type=color]{width:32px;height:32px;border:1px dashed var(--mut2);border-radius:9px;background:none;padding:0;cursor:pointer}
+.cfg{display:grid;grid-template-columns:repeat(auto-fit,minmax(420px,1fr));gap:14px;align-items:start}
+.hours{display:flex;flex-direction:column;gap:7px}
+.hrow{display:grid;grid-template-columns:130px 1fr 1fr;gap:8px;align-items:center}
+pre.code{background:var(--bg);border:1px solid var(--line2);border-radius:10px;padding:12px;font-size:11.5px;overflow:auto;color:#A7F3D0;white-space:pre;margin:10px 0;max-height:300px}
+details summary{cursor:pointer;font-weight:600;font-size:13px;margin-top:10px;color:var(--mut)}
+.linkbox{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:10px}.linkbox code{flex:1;min-width:200px;background:var(--bg2);border:1px solid var(--line2);padding:8px 12px;border-radius:8px;font-size:12.5px;overflow:auto;white-space:nowrap}
+
+/* ---------- login ---------- */
+.center-screen{min-height:100vh;display:grid;place-items:center;padding:20px;background:radial-gradient(1100px 600px at 15% -10%,color-mix(in srgb,var(--ac) 16%,transparent),transparent),radial-gradient(900px 500px at 110% 110%,rgba(59,130,246,.1),transparent),var(--bg)}
+.login-card{width:min(400px,100%);background:var(--panel);border:1px solid var(--line2);border-radius:18px;padding:28px;box-shadow:var(--shadow);display:flex;flex-direction:column;gap:18px}
+.link-sm{color:var(--mut);font-size:13px;text-align:center}.link-sm:hover{color:var(--ac)}
+.shake{animation:shake .35s}@keyframes shake{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+.loader{width:42px;height:42px;border-radius:50%;border:3px solid var(--line2);border-top-color:var(--ac);animation:spin .8s linear infinite}@keyframes spin{to{transform:rotate(360deg)}}
+
+/* ---------- página pública ---------- */
+.pub{min-height:100vh;background:var(--bg)}
+.pub-hero{padding:22px 20px 74px;background:radial-gradient(900px 420px at 10% -20%,color-mix(in srgb,var(--ac) 26%,transparent),transparent),linear-gradient(180deg,#0E1620,var(--bg));border-bottom:1px solid var(--line);position:relative;overflow:hidden}
+.pub-hero::before{content:'';position:absolute;right:-90px;top:-60px;width:360px;height:360px;border:2px solid color-mix(in srgb,var(--ac) 22%,transparent);border-radius:50%}
+.pub-hero::after{content:'';position:absolute;right:88px;top:-60px;bottom:0;width:2px;background:color-mix(in srgb,var(--ac) 18%,transparent)}
+.pub-in{max-width:880px;margin:0 auto;display:flex;align-items:center;gap:14px;flex-wrap:wrap;justify-content:space-between;position:relative;z-index:1}
+.pub-hero h1{max-width:880px;margin:34px auto 8px;font-family:var(--fh);font-size:clamp(34px,6vw,54px);line-height:.98;text-transform:uppercase;position:relative;z-index:1}
+.pub-hero h1 span{color:var(--ac)}
+.pub-hero p{max-width:880px;margin:0 auto;color:var(--mut);position:relative;z-index:1}
+.pub-info{max-width:880px;margin:14px auto 0;display:flex;gap:16px;flex-wrap:wrap;font-size:12.5px;color:var(--mut);position:relative;z-index:1}.pub-info span{display:inline-flex;align-items:center;gap:6px}.pub-info .ic{width:15px;height:15px;color:var(--ac)}
+.pub-main{max-width:880px;margin:-48px auto 0;padding:0 16px 30px;display:flex;flex-direction:column;gap:14px;position:relative;z-index:2}
+.pub-card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:18px;box-shadow:var(--shadow)}
+.pub-card h3{display:flex;align-items:center;gap:10px;font-size:15px;margin-bottom:14px}
+.pub-card.highlight{border-color:color-mix(in srgb,var(--ac) 55%,transparent)}
+.stepn{width:26px;height:26px;border-radius:50%;background:var(--ac);color:#06110A;display:grid;place-items:center;font-size:13px;font-weight:800;flex:none}
+.pub-court{border:1px solid var(--line);border-radius:12px;padding:14px;margin-top:12px;background:var(--bg2)}
+.pub-court-h{display:flex;justify-content:space-between;gap:10px;align-items:flex-start;margin-bottom:12px;flex-wrap:wrap}
+.pub-court-h b{font-size:15px;display:flex;align-items:center}.pub-court-h small{display:block;color:var(--mut);font-size:12px}
+.pub-court-h .price{text-align:right;font-size:12px;color:var(--mut)}.pub-court-h .price b{font-family:var(--fh);font-size:20px;color:var(--tx);display:inline}
+.slots{display:grid;grid-template-columns:repeat(auto-fill,minmax(94px,1fr));gap:8px}
+.slot{border:1px solid var(--line2);background:var(--panel);border-radius:10px;padding:8px 6px;display:flex;flex-direction:column;align-items:center;gap:1px;transition:.12s}
+.slot b{font-family:var(--fh);font-size:20px;line-height:1.1}.slot small{font-size:11px;color:var(--mut)}
+.slot:hover:not(:disabled){border-color:var(--ac);color:var(--ac)}
+.slot.on{background:var(--ac);border-color:var(--ac);color:#06110A}.slot.on small{color:#06110A}
+.slot:disabled{opacity:.3;cursor:not-allowed}.slot:disabled b{text-decoration:line-through}
+.resumo{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px;margin-bottom:14px}
+.resumo div{background:var(--bg2);border:1px solid var(--line);border-radius:10px;padding:9px 11px;text-align:left}.resumo small{display:block;font-size:11px;color:var(--mut2)}.resumo b{font-size:14px}
+.pub-done{max-width:540px;margin:0 auto;padding:40px 16px;display:flex;flex-direction:column;gap:14px;text-align:center}
+.done-ic{width:78px;height:78px;margin:0 auto;border-radius:50%;background:color-mix(in srgb,var(--ac) 18%,transparent);color:var(--ac);display:grid;place-items:center;border:1px solid color-mix(in srgb,var(--ac) 40%,transparent)}.done-ic .ic{width:38px;height:38px}
+.pub-done h2{font-family:var(--fh);font-size:36px;text-transform:uppercase;line-height:1}
+.pix{background:var(--panel);border:1px dashed var(--line2);border-radius:12px;padding:14px;text-align:left;font-size:13px}
+.pix-key{display:flex;gap:8px;align-items:center;margin-top:8px}.pix-key code{flex:1;background:var(--bg2);padding:9px 12px;border-radius:8px;font-size:13px;overflow:auto;white-space:nowrap}
+.pub-foot{text-align:center;color:var(--mut2);font-size:12px;padding:10px 20px 30px}.pub-foot a{color:var(--mut);text-decoration:underline}
+.row-between{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+
+/* ---------- responsivo ---------- */
+@media(max-width:1080px){.cols,.cols.eq{grid-template-columns:1fr}}
+@media(max-width:860px){
+ .sidebar{position:fixed;left:0;top:0;bottom:0;transform:translateX(-102%);transition:transform .2s;box-shadow:var(--shadow)}
+ .sidebar.open{transform:none}
+ .sidebar.open~.backdrop{display:block;position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:35}
+ .icon-btn.only-mobile{display:grid}
+ .topbar{padding:10px 14px;min-height:58px}.topbar h1{font-size:21px}
+ .top-actions .hide-m{display:none}
+ .content{padding:14px 12px 50px}
+ .c3,.c4{grid-template-columns:1fr 1fr}.det-grid{grid-template-columns:1fr 1fr}
+ .cfg{grid-template-columns:1fr}
+ .grid-wrap{max-height:calc(100vh - 250px)}
+ .date-title{font-size:19px}
+ #toast-root{left:12px;right:12px;bottom:12px}
+}
+@media(max-width:520px){.c2,.c3,.c4{grid-template-columns:1fr}.hrow{grid-template-columns:96px 1fr 1fr}.bars.wide .barrow{grid-template-columns:90px 1fr 86px}.modal{max-height:calc(100vh - 20px)}.overlay{padding:10px}}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<div id="modal-root"></div>
+<div id="toast-root"></div>
+
+<script>
+/* =====================================================================
+   ArenaFlow — Sistema de agendamento para campos e quadras
+   ---------------------------------------------------------------------
+   MODO DEMONSTRAÇÃO (padrão): deixe o bloco abaixo vazio. Tudo fica
+   salvo no navegador (localStorage). PIN padrão do painel: 1234.
+
+   MODO ONLINE (Firebase): preencha o bloco com os dados do seu projeto
+   (Console Firebase > Configurações do projeto > Seus apps > Web).
+   1) Ative Firestore Database e Authentication (E-mail/senha).
+   2) Crie o usuário do dono em Authentication > Users.
+   3) Cole as regras de segurança (estão em Configurações > Banco de dados).
+   O link público fica em: seusite.com/#/reservar
+   ===================================================================== */
+const FIREBASE_CONFIG = {
+  apiKey: "",
+  authDomain: "",
+  projectId: "",
+  storageBucket: "",
+  messagingSenderId: "",
+  appId: ""
+};
+</script>
+
+<script>
+'use strict';
+/* ============================ UTILIDADES ============================ */
+const $ = (s, r = document) => r.querySelector(s);
+const pad = n => String(n).padStart(2, '0');
+const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const toDS = d => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+const fromDS = s => { const [y, m, d] = String(s).split('-').map(Number); return new Date(y, (m || 1) - 1, d || 1); };
+const todayDS = () => toDS(new Date());
+const addDays = (s, n) => { const d = fromDS(s); d.setDate(d.getDate() + n); return toDS(d); };
+const t2m = t => { const [h, m] = String(t || '0:0').split(':').map(Number); return (h || 0) * 60 + (m || 0); };
+const m2t = m => `${pad(Math.floor(m / 60))}:${pad(m % 60)}`;
+const nowMin = () => { const d = new Date(); return d.getHours() * 60 + d.getMinutes(); };
+const wd = s => fromDS(s).getDay();
+const DIAS = ['Domingo', 'Segunda', 'Terça', 'Quarta', 'Quinta', 'Sexta', 'Sábado'];
+const DIAS_C = ['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb'];
+const MESES = ['janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho', 'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro'];
+const MESES_C = ['jan', 'fev', 'mar', 'abr', 'mai', 'jun', 'jul', 'ago', 'set', 'out', 'nov', 'dez'];
+const fmtD = s => { const d = fromDS(s); return `${pad(d.getDate())}/${pad(d.getMonth() + 1)}/${d.getFullYear()}`; };
+const fmtDS = s => { const d = fromDS(s); return `${pad(d.getDate())}/${pad(d.getMonth() + 1)}`; };
+const fmtDLong = s => { const d = fromDS(s); return `${DIAS[d.getDay()]}, ${d.getDate()} de ${MESES[d.getMonth()]}`; };
+const BRL = v => (Number(v) || 0).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+const num2 = v => (Number(v) || 0).toFixed(2).replace('.', ',');
+const durLabel = m => m < 60 ? `${m}min` : (m % 60 ? `${Math.floor(m / 60)}h${pad(m % 60)}` : `${m / 60}h`);
+const onlyDigits = v => String(v || '').replace(/\D/g, '');
+const norm = s => String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
+const sum = a => a.reduce((x, y) => x + (Number(y) || 0), 0);
+const byDT = (a, b) => (a.data + a.inicio).localeCompare(b.data + b.inicio);
+const clean = o => JSON.parse(JSON.stringify(o));
+const firstName = n => String(n || '').trim().split(/\s+/)[0] || '';
+const weekStart = s => { const w = wd(s); return addDays(s, w === 0 ? -6 : 1 - w); };
+function fmtPhone(v) {
+  let d = onlyDigits(v); if (d.length > 11 && d.startsWith('55')) d = d.slice(2); d = d.slice(0, 11);
+  if (!d) return ''; if (d.length <= 2) return `(${d}`; if (d.length <= 6) return `(${d.slice(0, 2)}) ${d.slice(2)}`;
+  if (d.length <= 10) return `(${d.slice(0, 2)}) ${d.slice(2, 6)}-${d.slice(6)}`; return `(${d.slice(0, 2)}) ${d.slice(2, 7)}-${d.slice(7)}`;
+}
+function waLink(phone, msg) { const d = onlyDigits(phone); const n = d ? (d.length <= 11 ? '55' + d : d) : ''; return `https://wa.me/${n}?text=${encodeURIComponent(msg || '')}`; }
+function groupSum(list, kf, vf) { const m = {}; list.forEach(x => { const k = kf(x); m[k] = (m[k] || 0) + vf(x); }); return Object.entries(m).map(([label, v]) => ({ label, v })).sort((a, b) => b.v - a.v); }
+function setPath(o, p, v) { const k = p.split('.'); let x = o; for (let i = 0; i < k.length - 1; i++) x = x[k[i]]; x[k[k.length - 1]] = v; }
+function loadScript(src) { return new Promise((res, rej) => { const s = document.createElement('script'); s.src = src; s.onload = res; s.onerror = () => rej(new Error('Falha ao carregar ' + src)); document.head.appendChild(s); }); }
+const MEM = {};
+const LS = { get(k) { try { return localStorage.getItem(k); } catch (e) { return MEM['l' + k] ?? null; } }, set(k, v) { try { localStorage.setItem(k, v); } catch (e) { MEM['l' + k] = v; } }, del(k) { try { localStorage.removeItem(k); } catch (e) { delete MEM['l' + k]; } } };
+const SS = { get(k) { try { return sessionStorage.getItem(k); } catch (e) { return MEM['s' + k] ?? null; } }, set(k, v) { try { sessionStorage.setItem(k, v); } catch (e) { MEM['s' + k] = v; } }, del(k) { try { sessionStorage.removeItem(k); } catch (e) { delete MEM['s' + k]; } } };
+function copyText(t) {
+  const ok = () => toast('Copiado!', 'ok');
+  if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(t).then(ok).catch(fallback); else fallback();
+  function fallback() { const ta = document.createElement('textarea'); ta.value = t; document.body.appendChild(ta); ta.select(); try { document.execCommand('copy'); ok(); } catch (e) { toast('Não foi possível copiar', 'error'); } ta.remove(); }
+}
+function downloadFile(name, content, type = 'text/csv;charset=utf-8', bom = true) {
+  const blob = new Blob([(bom ? '﻿' : '') + content], { type }); const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 800);
+}
+const toCSV = rows => rows.map(r => r.map(v => { const s = String(v ?? ''); return /[;"\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s; }).join(';')).join('\n');
+const baseURL = () => location.href.split('#')[0].split('?')[0].replace(/[^/]*$/, '');
+const pubURL = () => baseURL() + 'reservar.html';
+
+/* ============================ CONSTANTES ============================ */
+const MODALIDADES = ['Society', 'Fut7', 'Futsal', 'Vôlei', 'Vôlei de Praia', 'Futevôlei', 'Beach Tennis', 'Tênis', 'Basquete', 'Handebol'];
+const FORMAS = ['PIX', 'Dinheiro', 'Cartão de crédito', 'Cartão de débito', 'Transferência'];
+const PAG_LABEL = { pendente: 'A pagar', sinal: 'Sinal pago', pago: 'Pago' };
+const STATUS_LABEL = { confirmada: 'Confirmada', pendente: 'Aguardando confirmação', cancelada: 'Desmarcada' };
+const MOTIVOS = ['Cliente desistiu', 'Chuva / clima', 'Time incompleto', 'Remarcado para outro horário', 'Manutenção da quadra', 'Falta de pagamento', 'Outro'];
+const ACCENTS = { verde: '#22C55E', azul: '#3B82F6', roxo: '#7C3AED', laranja: '#F97316', ciano: '#06B6D4', amarelo: '#EAB308', rosa: '#EC4899' };
+const COURT_COLORS = ['#22C55E', '#3B82F6', '#F59E0B', '#A855F7', '#EF4444', '#06B6D4', '#EC4899', '#84CC16', '#F97316', '#14B8A6'];
+const LS_KEY = 'arenaflow_v1';
+const RULES = `rules_version = '2';
+service cloud.firestore {
+  match /databases/{db}/documents {
+    function logado() { return request.auth != null; }
+    // Configurações e quadras: públicas para leitura (página do cliente)
+    match /config/{doc}  { allow read: if true; allow write: if logado(); }
+    match /courts/{id}   { allow read: if true; allow write: if logado(); }
+    // Travas de horário (sem dados pessoais) — garantem que não haja reserva dupla
+    match /slots/{id} {
+      allow read: if true;
+      allow create: if logado() || existsAfter(/databases/$(db)/documents/bookings/$(request.resource.data.bookingId));
+      allow update, delete: if logado();
+    }
+    // Reservas: só o dono lê/edita; cliente pode apenas criar reserva online
+    match /bookings/{id} {
+      allow read, update, delete: if logado();
+      allow create: if logado() || (request.resource.data.origem == 'online'
+                      && request.resource.data.status in ['pendente', 'confirmada']);
+    }
+  }
+}`;
+
+function defaultSettings() {
+  return {
+    nome: 'Arena Gol de Placa', slogan: 'Society • Fut7 • Areia', whatsapp: '98999990000', instagram: '@arenagoldeplaca',
+    endereco: 'Av. dos Holandeses, 1000 — São Luís/MA', pix: 'reservas@arenagoldeplaca.com.br',
+    horarios: {
+      0: { aberto: true, abre: '07:00', fecha: '20:00' }, 1: { aberto: true, abre: '08:00', fecha: '23:00' }, 2: { aberto: true, abre: '08:00', fecha: '23:00' },
+      3: { aberto: true, abre: '08:00', fecha: '23:00' }, 4: { aberto: true, abre: '08:00', fecha: '23:00' }, 5: { aberto: true, abre: '08:00', fecha: '24:00' },
+      6: { aberto: true, abre: '07:00', fecha: '24:00' }
+    },
+    slot: 60, nobreInicio: '18:00', nobreFimSemana: true, onlineStatus: 'pendente', antecedenciaMin: 1, diasOnline: 14, sinalPct: 50,
+    pin: '1234', accent: 'verde',
+    msgConfirmacao: 'Olá, {nome}! ✅ Sua reserva na *{arena}* está confirmada.\n\n📅 {data}\n⏰ {inicio} às {fim}\n🏟️ {quadra} · {modalidade}\n💰 Valor: {valor}\n\n📍 {endereco}\nQualquer imprevisto, é só avisar por aqui. Bom jogo! ⚽',
+    msgCobranca: 'Olá, {nome}! Tudo bem? Passando para lembrar do saldo de *{saldo}* referente ao jogo de {data}, às {inicio}, na {arena}.\n\nChave PIX: {pix}\n\nObrigado! 🙌',
+    msgCancelamento: 'Olá, {nome}. Sua reserva de {data}, às {inicio} ({quadra}), foi desmarcada. Se quiser remarcar, é só chamar! — {arena}'
+  };
+}
+function defaultCourts() {
+  return [
+    { id: 'q1', nome: 'Campo Society 1', descricao: 'Grama sintética, 40x20m, iluminação LED', modalidades: ['Society', 'Fut7'], preco: 150, precoNobre: 200, cor: '#22C55E', ativa: true, ordem: 1 },
+    { id: 'q2', nome: 'Campo Society 2', descricao: 'Grama sintética, 35x18m, vestiário', modalidades: ['Society', 'Fut7'], preco: 130, precoNobre: 180, cor: '#3B82F6', ativa: true, ordem: 2 },
+    { id: 'q3', nome: 'Quadra de Areia', descricao: 'Areia tratada, rede oficial', modalidades: ['Vôlei de Praia', 'Futevôlei', 'Beach Tennis'], preco: 80, precoNobre: 100, cor: '#F59E0B', ativa: true, ordem: 3 }
+  ];
+}
+function mergeSettings(d) {
+  const def = defaultSettings(); d = d || {}; const h = {};
+  for (let i = 0; i < 7; i++) h[i] = { ...def.horarios[i], ...((d.horarios || {})[i] || {}) };
+  return { ...def, ...d, horarios: h };
+}
+function newBookingDefaults() {
+  const n = Date.now();
+  return { tipo: 'reserva', modalidade: '', cliente: '', telefone: '', valor: 0, pagamento: 'pendente', valorPago: 0, forma: 'PIX', obs: '', status: 'confirmada', origem: 'balcao', serieId: '', presenca: '', criadoEm: n, atualizadoEm: n, canceladoEm: 0, motivoCancel: '' };
+}
+
+/* ============================ REGRAS DE NEGÓCIO ============================ */
+const S = () => Store.s.settings;
+const courtsAll = () => [...Store.s.courts].sort((a, b) => (a.ordem || 0) - (b.ordem || 0) || a.nome.localeCompare(b.nome));
+const courtsA = () => courtsAll().filter(c => c.ativa !== false);
+const courtOf = id => Store.s.courts.find(c => c.id === id) || { id, nome: '(quadra removida)', cor: '#64748B', preco: 0, precoNobre: 0, modalidades: [] };
+const findB = id => Store.s.bookings.find(b => b.id === id);
+const isRes = b => b.tipo !== 'bloqueio';
+const activeBookings = () => Store.s.bookings.filter(b => b.status !== 'cancelada');
+const fimOf = b => m2t(t2m(b.inicio) + Number(b.duracao));
+const pagoV = b => b.tipo === 'bloqueio' ? 0 : b.pagamento === 'pago' ? Number(b.valor) || 0 : b.pagamento === 'sinal' ? Math.min(Number(b.valorPago) || 0, Number(b.valor) || 0) : 0;
+const saldo = b => (b.status === 'cancelada' || b.tipo === 'bloqueio') ? 0 : Math.max(0, (Number(b.valor) || 0) - pagoV(b));
+const isPastB = b => { const T = todayDS(); return b.data < T || (b.data === T && t2m(fimOf(b)) <= nowMin()); };
+
+function hoursOf(date) {
+  const h = S().horarios[wd(date)]; if (!h || !h.aberto) return null;
+  const a = t2m(h.abre); let f = t2m(h.fecha); if (f === 0) f = 1440;
+  return f > a ? { abre: a, fecha: f } : null;
+}
+function isNobre(date, min) { const s = S(); const w = wd(date); if (s.nobreFimSemana && (w === 0 || w === 6)) return true; return min >= t2m(s.nobreInicio); }
+function calcPreco(court, date, inicio, dur) {
+  let t = 0; const st = t2m(inicio);
+  for (let m = st; m < st + Number(dur); m += 30) t += (isNobre(date, m) ? (Number(court.precoNobre) || Number(court.preco) || 0) : (Number(court.preco) || 0)) / 2;
+  return Math.round(t * 100) / 100;
+}
+const blkKey = (q, d, m) => `${q}_${d}_${m2t(m).replace(':', '')}`;
+function blocksOf(b) { const out = []; const st = t2m(b.inicio); for (let m = st; m < st + Number(b.duracao); m += 30) out.push(blkKey(b.quadraId, b.data, m)); return out; }
+function occMap(date) {
+  const map = {};
+  if (Store.canSeeBookings) activeBookings().forEach(b => { if (b.data === date) blocksOf(b).forEach(k => map[k] = b); });
+  else (Store.s.slots || []).forEach(s => { if (s.date === date) map[`${s.courtId}_${s.date}_${s.time}`] = { locked: true }; });
+  return map;
+}
+class ConflictError extends Error { constructor(d) { super('Conflito de horário'); this.conflict = true; this.detail = d; } }
+function findConflicts(list, ignoreIds = []) {
+  const map = {}; activeBookings().forEach(b => { if (!ignoreIds.includes(b.id)) blocksOf(b).forEach(k => map[k] = b); });
+  const out = []; const seen = {};
+  list.forEach(nb => {
+    const ks = blocksOf(nb); const hit = ks.find(k => map[k] || seen[k]);
+    if (hit) out.push({ nova: nb, existente: map[hit] || seen[hit] });
+    ks.forEach(k => seen[k] = nb);
+  });
+  return out;
+}
+function ocupacao(date, courtId) {
+  const h = hoursOf(date); const cs = courtId ? courtsA().filter(c => c.id === courtId) : courtsA(); if (!h || !cs.length) return 0;
+  const ids = new Set(cs.map(c => c.id)); const total = (h.fecha - h.abre) * cs.length;
+  const used = activeBookings().filter(b => b.data === date && ids.has(b.quadraId) && isRes(b)).reduce((a, b) => a + Number(b.duracao), 0);
+  return Math.min(100, Math.round(used / total * 100));
+}
+function fillTpl(tpl, b) {
+  const c = courtOf(b.quadraId);
+  const map = { nome: firstName(b.cliente), cliente: b.cliente, arena: S().nome, data: `${fmtDLong(b.data)} (${fmtD(b.data)})`, inicio: b.inicio, fim: fimOf(b), quadra: c.nome, modalidade: b.modalidade, valor: BRL(b.valor), saldo: BRL(saldo(b)), pix: S().pix, endereco: S().endereco };
+  return String(tpl || '').replace(/\{(\w+)\}/g, (m, k) => map[k] !== undefined ? map[k] : m);
+}
+function clientes() {
+  const T = todayDS(); const map = {};
+  Store.s.bookings.filter(isRes).forEach(b => {
+    const k = onlyDigits(b.telefone) || ('n:' + norm(b.cliente));
+    const c = map[k] || (map[k] = { key: k, nome: b.cliente, tel: b.telefone, ativas: 0, canc: 0, faltas: 0, gasto: 0, pago: 0, aberto: 0, ult: '', prox: '', first: '', mensal: false, _t: 0 });
+    if ((b.criadoEm || 0) >= c._t) { c._t = b.criadoEm || 0; c.nome = b.cliente; if (b.telefone) c.tel = b.telefone; }
+    if (b.status === 'cancelada') { c.canc++; return; }
+    c.ativas++; c.gasto += Number(b.valor) || 0; c.pago += pagoV(b); if (b.data <= T) c.aberto += saldo(b);
+    if (b.presenca === 'faltou') c.faltas++;
+    if (!c.first || b.data < c.first) c.first = b.data;
+    if (b.data <= T) { if (b.data > c.ult) c.ult = b.data; } else if (!c.prox || b.data < c.prox) c.prox = b.data;
+    if (b.serieId && b.data >= T) c.mensal = true;
+  });
+  return Object.values(map);
+}
+
+/* ============================ STORE (localStorage / Firebase) ============================ */
+const Store = {
+  mode: 'local', user: null, ready: false, db: null, auth: null, subs: [], _unsubB: null,
+  s: { settings: defaultSettings(), courts: [], bookings: [], slots: [] },
+  on(fn) { this.subs.push(fn); },
+  emit() { this.subs.forEach(f => { try { f(); } catch (e) { console.error(e); } }); },
+  get canSeeBookings() { return this.mode === 'local' || !!this.user; },
+  findB(id) { return this.s.bookings.find(b => b.id === id); },
+
+  async init() {
+    const fb = FIREBASE_CONFIG.apiKey && FIREBASE_CONFIG.projectId;
+    if (fb) { try { await this.initFirebase(); this.mode = 'firebase'; } catch (e) { console.error(e); this.initLocal(); setTimeout(() => toast('Falha ao conectar no Firebase — usando modo demonstração', 'error'), 300); } }
+    else this.initLocal();
+    this.ready = true;
+  },
+  initLocal() {
+    this.bookingsLoaded = true;
+    this.mode = 'local'; const raw = LS.get(LS_KEY);
+    if (raw) { try { this.loadData(JSON.parse(raw)); } catch (e) { this.seedDemo(); } } else this.seedDemo();
+    window.addEventListener('storage', e => { if (e.key === LS_KEY && e.newValue) { try { this.loadData(JSON.parse(e.newValue)); this.emit(); } catch (_) { } } });
+  },
+  loadData(d) { this.s.settings = mergeSettings(d.settings); this.s.courts = d.courts || []; this.s.bookings = d.bookings || []; },
+  persist() { if (this.mode === 'local') LS.set(LS_KEY, JSON.stringify({ v: 1, settings: this.s.settings, courts: this.s.courts, bookings: this.s.bookings })); this.emit(); },
+
+  async initFirebase() {
+    const base = 'https://www.gstatic.com/firebasejs/10.12.2/';
+    for (const f of ['firebase-app-compat.js', 'firebase-auth-compat.js', 'firebase-firestore-compat.js']) await loadScript(base + f);
+    firebase.initializeApp(FIREBASE_CONFIG); this.db = firebase.firestore(); this.auth = firebase.auth();
+    await new Promise(res => {
+      let first = true; const done = () => { if (first) { first = false; res(); } };
+      this.db.doc('config/settings').onSnapshot(snap => { if (snap.exists) this.s.settings = mergeSettings(snap.data()); this.emit(); done(); }, err => { console.error(err); done(); });
+      setTimeout(done, 8000);
+    });
+    this.db.collection('courts').onSnapshot(q => { this.s.courts = q.docs.map(d => d.data()); this.emit(); }, console.error);
+    this.db.collection('slots').where('date', '>=', addDays(todayDS(), -1)).onSnapshot(q => { this.s.slots = q.docs.map(d => d.data()); this.emit(); }, console.error);
+    await new Promise(res => {
+      let first = true;
+      this.auth.onAuthStateChanged(async user => {
+        this.user = user; if (this._unsubB) { this._unsubB(); this._unsubB = null; }
+        if (user) {
+          this._unsubB = this.db.collection('bookings').onSnapshot(q => { this.s.bookings = q.docs.map(d => d.data()); this.bookingsLoaded = true; this.emit(); }, console.error);
+          try {
+            const st = await this.db.doc('config/settings').get(); if (!st.exists) await this.db.doc('config/settings').set(clean(defaultSettings()));
+            const cs = await this.db.collection('courts').limit(1).get(); if (cs.empty) for (const c of defaultCourts()) await this.db.collection('courts').doc(c.id).set(c);
+          } catch (e) { console.error(e); }
+        } else { this.s.bookings = []; this.bookingsLoaded = false; knownIds = null; }
+        this.emit(); if (first) { first = false; res(); }
+      });
+    });
+  },
+  slotRef(k) { return this.db.collection('slots').doc(k); },
+  slotDoc(k, b) { return { courtId: b.quadraId, date: b.data, time: k.split('_').pop(), bookingId: b.id }; },
+
+  async saveSettings(patch) {
+    const ns = clean({ ...this.s.settings, ...patch });
+    if (this.mode === 'firebase') await this.db.doc('config/settings').set(ns); else { this.s.settings = mergeSettings(ns); this.persist(); }
+  },
+  async saveCourt(c) {
+    c = clean(c);
+    if (this.mode === 'firebase') { await this.db.collection('courts').doc(c.id).set(c); return; }
+    const i = this.s.courts.findIndex(x => x.id === c.id); if (i >= 0) this.s.courts[i] = c; else this.s.courts.push(c); this.persist();
+  },
+  async removeCourt(id) {
+    if (this.mode === 'firebase') { await this.db.collection('courts').doc(id).delete(); return; }
+    this.s.courts = this.s.courts.filter(c => c.id !== id); this.persist();
+  },
+  async createBookings(list) {
+    list = list.map(clean);
+    if (this.mode === 'firebase') {
+      await this.db.runTransaction(async tx => {
+        const pairs = []; list.forEach(b => blocksOf(b).forEach(k => pairs.push({ k, b })));
+        const snaps = await Promise.all(pairs.map(p => tx.get(this.slotRef(p.k))));
+        const busy = snaps.filter(s => s.exists); if (busy.length) throw new ConflictError(busy.map(s => s.id));
+        list.forEach(b => tx.set(this.db.collection('bookings').doc(b.id), b));
+        pairs.forEach(p => tx.set(this.slotRef(p.k), this.slotDoc(p.k, p.b)));
+      });
+      return;
+    }
+    const c = findConflicts(list); if (c.length) throw new ConflictError(c);
+    this.s.bookings.push(...list); this.persist();
+  },
+  async updateBooking(id, patch) {
+    const old = this.findB(id); if (!old) throw new Error('Reserva não encontrada');
+    const nb = clean({ ...old, ...patch, atualizadoEm: Date.now() });
+    const wasA = old.status !== 'cancelada', willA = nb.status !== 'cancelada';
+    const keyCh = ['quadraId', 'data', 'inicio', 'duracao'].some(k => String(old[k]) !== String(nb[k]));
+    if (this.mode === 'firebase') {
+      const oldK = wasA ? blocksOf(old) : [], newK = willA ? blocksOf(nb) : [];
+      const addK = newK.filter(k => !oldK.includes(k)), delK = oldK.filter(k => !newK.includes(k));
+      await this.db.runTransaction(async tx => {
+        const snaps = await Promise.all(addK.map(k => tx.get(this.slotRef(k))));
+        const busy = snaps.filter(s => s.exists && s.data().bookingId !== id); if (busy.length) throw new ConflictError(busy.map(s => s.id));
+        delK.forEach(k => tx.delete(this.slotRef(k))); addK.forEach(k => tx.set(this.slotRef(k), this.slotDoc(k, nb)));
+        tx.set(this.db.collection('bookings').doc(id), nb);
+      });
+      return nb;
+    }
+    if (willA && (!wasA || keyCh)) { const c = findConflicts([nb], [id]); if (c.length) throw new ConflictError(c); }
+    const i = this.s.bookings.findIndex(b => b.id === id); this.s.bookings[i] = nb; this.persist(); return nb;
+  },
+  cancelBooking(id, motivo) { return this.updateBooking(id, { status: 'cancelada', canceladoEm: Date.now(), motivoCancel: motivo || '' }); },
+  async cancelSeries(serieId, from, motivo) {
+    const L = this.s.bookings.filter(b => b.serieId === serieId && b.data >= from && b.status !== 'cancelada');
+    for (const b of L) await this.cancelBooking(b.id, motivo); return L.length;
+  },
+  async deleteBooking(id) {
+    const b = this.findB(id); if (!b) return;
+    if (this.mode === 'firebase') {
+      const batch = this.db.batch(); batch.delete(this.db.collection('bookings').doc(id));
+      if (b.status !== 'cancelada') blocksOf(b).forEach(k => batch.delete(this.slotRef(k)));
+      await batch.commit(); return;
+    }
+    this.s.bookings = this.s.bookings.filter(x => x.id !== id); this.persist();
+  },
+  async bulk(ops) { for (let i = 0; i < ops.length; i += 400) { const batch = this.db.batch(); ops.slice(i, i + 400).forEach(([t, ref, data]) => t === 'del' ? batch.delete(ref) : batch.set(ref, data)); await batch.commit(); } },
+  async clearBookings() {
+    if (this.mode === 'firebase') {
+      const [bs, ss] = await Promise.all([this.db.collection('bookings').get(), this.db.collection('slots').get()]);
+      await this.bulk([...bs.docs, ...ss.docs].map(d => ['del', d.ref])); return;
+    }
+    this.s.bookings = []; this.persist();
+  },
+  async importAll(d) {
+    if (!d || !Array.isArray(d.courts) || !Array.isArray(d.bookings)) throw new Error('Arquivo de backup inválido');
+    if (this.mode === 'firebase') {
+      await this.clearBookings(); const ops = [['set', this.db.doc('config/settings'), clean(mergeSettings(d.settings))]];
+      d.courts.forEach(c => ops.push(['set', this.db.collection('courts').doc(c.id), clean(c)]));
+      d.bookings.forEach(b => { ops.push(['set', this.db.collection('bookings').doc(b.id), clean(b)]); if (b.status !== 'cancelada') blocksOf(b).forEach(k => ops.push(['set', this.slotRef(k), this.slotDoc(k, b)])); });
+      await this.bulk(ops); return;
+    }
+    this.loadData(d); this.persist();
+  },
+
+  seedDemo() {
+    this.s.settings = defaultSettings(); const courts = defaultCourts(); this.s.courts = courts;
+    const out = []; const occ = new Set(); let seed = 11;
+    const rnd = () => { seed = (seed * 16807) % 2147483647; return (seed - 1) / 2147483646; };
+    const pick = a => a[Math.floor(rnd() * a.length)];
+    const CL = [['Carlos Henrique', '98981234567'], ['Time Unidos do Cohatrac', '98987776655'], ['Rafael Souza', '98991112233'], ['Pelada dos Amigos', '98984445566'], ['Bruno Ferreira', '98988223344'], ['Diego Martins', '98982334455'], ['Grupo Vôlei Praia SLZ', '98985556677'], ['Lucas Almeida', '98996667788'], ['Marcos Vinícius', '98983339900'], ['Felipe Costa', '98992221100'], ['Thiago Ribeiro', '98986664422'], ['Amanda Lima', '98997773311'], ['Juliana Rocha', '98994448822'], ['Equipe Os Brabos', '98989990011'], ['Gustavo Pereira', '98981113355'], ['Igor Nascimento', '98993337711']];
+    const T = todayDS(), now = Date.now();
+    const mk = (c, date, ini, dur, cl, mod, ex = {}) => {
+      const b = { ...newBookingDefaults(), id: uid(), quadraId: c.id, modalidade: mod, data: date, inicio: ini, duracao: dur, cliente: cl[0], telefone: cl[1], valor: calcPreco(c, date, ini, dur), criadoEm: now - 86400000 * 4 - Math.floor(rnd() * 86400000 * 10), ...ex };
+      const ks = blocksOf(b); if (b.status !== 'cancelada') { if (ks.some(k => occ.has(k))) return null; ks.forEach(k => occ.add(k)); }
+      out.push(b); return b;
+    };
+    const SER = [{ c: 0, w: 2, ini: '20:00', dur: 60, cl: CL[1], mod: 'Society' }, { c: 1, w: 4, ini: '19:00', dur: 60, cl: CL[3], mod: 'Fut7' }, { c: 2, w: 3, ini: '18:00', dur: 90, cl: CL[6], mod: 'Vôlei de Praia' }, { c: 0, w: 6, ini: '09:00', dur: 120, cl: CL[13], mod: 'Society' }];
+    SER.forEach(s => { const sid = uid(); for (let i = -21; i <= 42; i++) { const d = addDays(T, i); if (wd(d) !== s.w) continue; const past = d < T; mk(courts[s.c], d, s.ini, s.dur, s.cl, s.mod, { serieId: sid, pagamento: past ? 'pago' : (i < 7 ? 'sinal' : 'pendente'), presenca: past ? 'compareceu' : '', obs: 'Mensalista', forma: 'PIX' }); } });
+    const avulsos = CL.filter((_, j) => ![1, 3, 6, 13].includes(j));
+    for (let i = -14; i <= 12; i++) {
+      const d = addDays(T, i); const h = hoursOf(d); if (!h) continue;
+      courts.forEach(c => {
+        const n = Math.floor(rnd() * (i <= 3 ? 6 : 4)) + (i >= -1 && i <= 1 ? 2 : 0);
+        for (let k = 0; k < n; k++) {
+          const dur = pick([60, 60, 60, 90, 120]); const slots = []; for (let m = h.abre; m + dur <= h.fecha; m += 60) slots.push(m);
+          const ev = slots.filter(x => x >= 17 * 60); const m = rnd() < 0.62 && ev.length ? pick(ev) : pick(slots); if (m === undefined) continue;
+          const past = d < T || (d === T && m + dur <= nowMin()); const r = rnd(); let ex;
+          if (past) ex = { pagamento: r < 0.84 ? 'pago' : (r < 0.93 ? 'sinal' : 'pendente'), presenca: r < 0.95 ? 'compareceu' : 'faltou', forma: pick(['PIX', 'PIX', 'PIX', 'Dinheiro', 'Cartão de débito', 'Cartão de crédito']) };
+          else { ex = { pagamento: r < 0.25 ? 'pago' : (r < 0.6 ? 'sinal' : 'pendente'), forma: pick(['PIX', 'PIX', 'Dinheiro']) }; if (rnd() < 0.16) ex = { ...ex, status: 'pendente', origem: 'online', pagamento: 'pendente' }; }
+          if (rnd() < 0.06) ex = { ...ex, status: 'cancelada', canceladoEm: now - 3600000 * 6, motivoCancel: pick(['Cliente desistiu', 'Chuva / clima', 'Time incompleto']) };
+          mk(c, d, m2t(m), dur, pick(avulsos), pick(c.modalidades), ex);
+        }
+      });
+    }
+    const bd = addDays(T, 3); if (hoursOf(bd)) mk(courts[2], bd, m2t(hoursOf(bd).abre), 120, ['Troca da areia', ''], '—', { tipo: 'bloqueio', valor: 0, obs: 'Manutenção programada' });
+    out.forEach(b => { if (b.pagamento === 'pago') b.valorPago = b.valor; else if (b.pagamento === 'sinal') b.valorPago = Math.round(b.valor * 0.5); });
+    this.s.bookings = out; this.persist();
+  }
+};
+
+/* ============================ UI BASE ============================ */
+const ICONS = {
+  painel: '<rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/>',
+  agenda: '<rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/>',
+  reservas: '<path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/>',
+  clientes: '<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/>',
+  financeiro: '<path d="M12 1v22M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/>',
+  quadras: '<rect x="2" y="5" width="20" height="14" rx="2"/><path d="M12 5v14"/><circle cx="12" cy="12" r="3"/><path d="M2 9h3v6H2M22 9h-3v6h3"/>',
+  config: '<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>',
+  link: '<path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/>',
+  logout: '<path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/>',
+  menu: '<path d="M3 12h18M3 6h18M3 18h18"/>', x: '<path d="M18 6 6 18M6 6l12 12"/>', plus: '<path d="M12 5v14M5 12h14"/>',
+  left: '<path d="m15 18-6-6 6-6"/>', right: '<path d="m9 18 6-6-6-6"/>', check: '<path d="M20 6 9 17l-5-5"/>',
+  repeat: '<path d="m17 1 4 4-4 4"/><path d="M3 11V9a4 4 0 0 1 4-4h14M7 23l-4-4 4-4"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/>',
+  clock: '<circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/>',
+  trash: '<path d="M3 6h18M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6M10 11v6M14 11v6M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/>',
+  edit: '<path d="M12 20h9M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/>',
+  download: '<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/>', upload: '<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M17 8l-5-5-5 5M12 3v12"/>',
+  search: '<circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>',
+  wa: '<path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/>',
+  cash: '<rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="2"/><path d="M6 12h.01M18 12h.01"/>',
+  ban: '<circle cx="12" cy="12" r="10"/><path d="m4.9 4.9 14.2 14.2"/>', lock: '<rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/>',
+  ball: '<circle cx="12" cy="12" r="10"/><path d="m12 7 4.5 3.3-1.7 5.2H9.2l-1.7-5.2Z"/><path d="M12 2v5M21.5 9.3l-5 1M18 20l-3.2-4.5M6 20l3.2-4.5M2.5 9.3l5 1"/>',
+  copy: '<rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>',
+  pin: '<path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/>',
+  insta: '<rect x="2" y="2" width="20" height="20" rx="5"/><circle cx="12" cy="12" r="4"/><path d="M17.5 6.5h.01"/>',
+  alert: '<path d="m21.7 18-8-14a2 2 0 0 0-3.4 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.7-3Z"/><path d="M12 9v4M12 17h.01"/>',
+  db: '<ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5M3 12c0 1.66 4 3 9 3s9-1.34 9-3"/>'
+};
+const icon = (n, cls = '') => `<svg class="ic ${cls}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${ICONS[n] || ''}</svg>`;
+
+function toast(msg, type = 'info') {
+  const r = $('#toast-root'); const t = document.createElement('div'); t.className = 'toast ' + type;
+  t.innerHTML = `${icon(type === 'error' ? 'alert' : type === 'ok' ? 'check' : 'clock')}<span>${esc(msg)}</span>`;
+  r.appendChild(t); setTimeout(() => t.classList.add('out'), 3300); setTimeout(() => t.remove(), 3700);
+}
+function openModal(inner, { title = '', wide = false } = {}) {
+  const ov = document.createElement('div'); ov.className = 'overlay';
+  ov.innerHTML = `<div class="modal ${wide ? 'wide' : ''}" role="dialog" aria-modal="true"><div class="m-head"><h3>${title}</h3><button class="icon-btn" data-act="closeModal" aria-label="Fechar">${icon('x')}</button></div><div class="m-body">${inner}</div></div>`;
+  ov.addEventListener('mousedown', e => { if (e.target === ov) closeModal(); });
+  $('#modal-root').appendChild(ov); return ov;
+}
+function closeModal() { const r = $('#modal-root'); if (r.lastElementChild) r.lastElementChild.remove(); }
+function closeAllModals() { $('#modal-root').innerHTML = ''; }
+function confirmBox({ title = 'Confirmar', msg = '', ok = 'Confirmar', danger = false }) {
+  return new Promise(res => {
+    const ov = openModal(`<p class="muted">${msg}</p><div class="m-foot"><button class="btn ghost" data-r="0">Voltar</button><button class="btn ${danger ? 'danger' : 'primary'}" data-r="1">${ok}</button></div>`, { title });
+    ov.addEventListener('click', e => { const b = e.target.closest('[data-r]'); if (b) { ov.remove(); res(b.dataset.r === '1'); } });
+  });
+}
+function handleErr(err) {
+  console.error(err);
+  if (err && err.conflict) toast('Esse horário já está ocupado. Escolha outro horário ou quadra.', 'error');
+  else toast('Erro: ' + (err && err.message ? err.message : err), 'error');
+}
+function statusTag(b) {
+  if (b.tipo === 'bloqueio') return `<span class="tag">${icon('lock', 'xs')} Bloqueio</span>`;
+  if (b.status === 'cancelada') return '<span class="tag danger">Desmarcada</span>';
+  if (b.status === 'pendente') return '<span class="tag warn">Aguardando</span>';
+  if (isPastB(b)) return '<span class="tag">Realizada</span>';
+  return '<span class="tag ok">Confirmada</span>';
+}
+function pagTag(b) {
+  if (b.tipo === 'bloqueio' || b.status === 'cancelada') return '';
+  if (b.pagamento === 'pago') return '<span class="tag ok">Pago</span>';
+  if (b.pagamento === 'sinal') return '<span class="tag info">Sinal</span>';
+  return '<span class="tag">A pagar</span>';
+}
+function timeOpts(sel, from, to, step = 30) { let o = ''; for (let m = from; m <= to; m += step) { const t = m2t(m); o += `<option ${t === sel ? 'selected' : ''}>${t}</option>`; } return o; }
+function hbars(list, money = true) {
+  if (!list.length || !list.some(x => x.v > 0)) return '<div class="empty-state sm"><span>Sem dados no período</span></div>';
+  const max = Math.max(...list.map(x => x.v)) || 1;
+  return `<div class="bars wide">${list.map(x => `<div class="barrow"><span title="${esc(x.label)}">${esc(x.label)}</span><div class="bar"><i style="width:${(x.v / max * 100).toFixed(1)}%;${x.c ? `--c:${x.c}` : ''}"></i></div><b>${money ? BRL(x.v) : x.v}</b></div>`).join('')}</div>`;
+}
+const emptyState = (ic, t, s, extra = '') => `<div class="empty-state">${icon(ic)}<b>${t}</b><span>${s}</span>${extra}</div>`;
+
+/* ============================ ESTADO DE TELA / ROTAS ============================ */
+const UI = {
+  date: todayDS(), agMode: 'dia', weekCourt: '', menuOpen: false,
+  f: { de: addDays(todayDS(), -7), ate: addDays(todayDS(), 30), quadra: 'all', status: 'ativas', pag: 'all', q: '' },
+  cli: { q: '', sort: 'reservas' }, finMes: todayDS().slice(0, 7)
+};
+const PUB = { mod: '', date: todayDS(), dur: 0, pick: null, form: { nome: '', tel: '', obs: '' }, done: null, sending: false };
+const route = () => (location.hash.replace(/^#\/?/, '').split('?')[0] || 'painel');
+const isPublic = () => route() === 'reservar' || new URLSearchParams(location.search).has('reservar');
+const isAuthed = () => Store.mode === 'firebase' ? !!Store.user : SS.get('af_auth') === '1';
+const NAV = [
+  { id: 'painel', label: 'Painel', icon: 'painel' }, { id: 'agenda', label: 'Agenda', icon: 'agenda' }, { id: 'reservas', label: 'Reservas', icon: 'reservas' },
+  { id: 'clientes', label: 'Clientes', icon: 'clientes' }, { id: 'financeiro', label: 'Financeiro', icon: 'financeiro' }, { id: 'quadras', label: 'Quadras', icon: 'quadras' },
+  { id: 'config', label: 'Configurações', icon: 'config' }
+];
+const app = $('#app');
+
+function render() {
+  if (!Store.ready) { app.innerHTML = '<div class="center-screen"><div class="loader"></div></div>'; return; }
+  const ae = document.activeElement; const fid = ae && ae.id && app.contains(ae) ? ae.id : null; let sel = null;
+  try { if (fid && typeof ae.selectionStart === 'number') sel = [ae.selectionStart, ae.selectionEnd]; } catch (e) { }
+  document.documentElement.style.setProperty('--ac', ACCENTS[S().accent] || S().accent || '#22C55E');
+  if (isPublic()) renderPublic(); else if (!isAuthed()) renderLogin(); else renderShell();
+  if (fid) { const el = document.getElementById(fid); if (el) { el.focus(); try { if (sel) el.setSelectionRange(sel[0], sel[1]); } catch (e) { } } }
+}
+let rT; function scheduleRender() { clearTimeout(rT); rT = setTimeout(render, 40); }
+
+/* ============================ LOGIN ============================ */
+function renderLogin() {
+  document.title = `${S().nome} — Painel`;
+  const fb = Store.mode === 'firebase';
+  app.innerHTML = `<div class="center-screen"><div class="login-card" id="lgCard">
+    <div class="brand big"><div class="logo">${icon('ball')}</div><div><b>${esc(S().nome)}</b><small>Painel do administrador</small></div></div>
+    <form id="loginForm" class="form">
+      ${fb ? `<label>E-mail<input id="lgEmail" type="email" required autocomplete="username"></label><label>Senha<input id="lgPass" type="password" required autocomplete="current-password"></label>`
+      : `<label>PIN de acesso<input id="lgPin" type="password" inputmode="numeric" maxlength="8" placeholder="••••" autocomplete="off"></label><p class="hint">Modo demonstração · PIN padrão <b>1234</b> (altere em Configurações).</p>`}
+      <button class="btn primary block lg" type="submit">Entrar no painel</button>
+    </form>
+    <a class="link-sm" href="reservar.html" target="_blank" rel="noopener">Ver a página de reservas do cliente →</a>
+  </div></div>`;
+  const f = $('#loginForm'); const first = $('#lgPin') || $('#lgEmail'); if (first) first.focus();
+  f.onsubmit = async e => {
+    e.preventDefault();
+    if (fb) { try { await Store.auth.signInWithEmailAndPassword($('#lgEmail').value.trim(), $('#lgPass').value); } catch (err) { toast('E-mail ou senha inválidos', 'error'); shake(); } return; }
+    if ($('#lgPin').value === String(S().pin)) { SS.set('af_auth', '1'); render(); } else { toast('PIN incorreto', 'error'); shake(); $('#lgPin').value = ''; }
+  };
+  function shake() { const c = $('#lgCard'); c.classList.remove('shake'); void c.offsetWidth; c.classList.add('shake'); }
+}
+
+/* ============================ SHELL ============================ */
+const VIEWS = { painel: vPainel, agenda: vAgenda, reservas: vReservas, clientes: vClientes, financeiro: vFinanceiro, quadras: vQuadras, config: vConfig };
+function renderShell() {
+  let v = route(); if (!VIEWS[v]) v = 'painel'; UI.view = v;
+  const r = VIEWS[v](); const T = todayDS();
+  const pend = Store.s.bookings.filter(b => b.status === 'pendente' && b.data >= T).length;
+  if (v === 'painel' || v === 'agenda') UI.novas = 0;
+  document.title = `${UI.novas ? `(${UI.novas}) ` : ''}${r.title} · ${S().nome}`;
+  app.innerHTML = `<div class="shell">
+    <aside class="sidebar ${UI.menuOpen ? 'open' : ''}">
+      <div class="brand"><div class="logo">${icon('ball')}</div><div><b>${esc(S().nome)}</b><small>ArenaFlow · Gestão de quadras</small></div></div>
+      <nav>${NAV.map(n => `<a class="nav ${v === n.id ? 'active' : ''}" href="#/${n.id}">${icon(n.icon)}<span>${n.label}</span>${n.id === 'painel' && pend ? `<em class="pill" title="Aguardando confirmação">${pend}</em>` : ''}</a>`).join('')}</nav>
+      <div class="side-foot">
+        <a class="nav" href="reservar.html" target="_blank" rel="noopener" data-act="ext">${icon('link')}<span>Página de reservas</span></a>
+        <div class="mode-badge ${Store.mode}">● ${Store.mode === 'firebase' ? 'Online · sincronizado' : 'Modo demonstração (local)'}</div>
+        <button class="nav" data-act="logout">${icon('logout')}<span>Sair</span></button>
+      </div>
+    </aside>
+    <div class="backdrop" data-act="menu"></div>
+    <main class="main">
+      <header class="topbar"><button class="icon-btn only-mobile" data-act="menu" aria-label="Menu">${icon('menu')}</button><h1>${r.title}</h1><div class="top-actions">${r.actions || ''}</div></header>
+      <section class="content" id="view">${r.body}</section>
+    </main>
+  </div>`;
+}
+
+/* ============================ PAINEL ============================ */
+function vPainel() {
+  const T = todayDS(), N = nowMin(), B = activeBookings().filter(isRes);
+  const hoje = B.filter(b => b.data === T).sort(byDT);
+  const mes = T.slice(0, 7), bm = B.filter(b => b.data.startsWith(mes));
+  const pend = B.filter(b => b.status === 'pendente' && b.data >= T).sort(byDT);
+  const receber = sum(B.filter(b => b.data <= T).map(saldo));
+  const restantes = hoje.filter(b => t2m(fimOf(b)) > N).length;
+  const kpis = [
+    { l: 'Reservas hoje', v: hoje.length, s: `${restantes} ainda por acontecer`, ic: 'agenda', t: 'ac' },
+    { l: 'Ocupação hoje', v: ocupacao(T) + '%', s: `${courtsA().length} quadra(s) ativa(s)`, ic: 'clock' },
+    { l: 'Faturamento hoje', v: BRL(sum(hoje.map(b => b.valor))), s: `Recebido ${BRL(sum(hoje.map(pagoV)))}`, ic: 'cash' },
+    { l: `Faturamento de ${MESES[new Date().getMonth()]}`, v: BRL(sum(bm.map(b => b.valor))), s: `${bm.length} reservas no mês`, ic: 'financeiro' },
+    { l: 'A receber (jogos realizados)', v: BRL(receber), s: 'Saldo pendente de pagamento', ic: 'alert', t: receber > 0 ? 'warn' : '' },
+    { l: 'Aguardando confirmação', v: pend.length, s: 'Solicitações pela página online', ic: 'link', t: pend.length ? 'warn' : '' }
+  ];
+  const games = hoje.length ? hoje.map(b => {
+    const c = courtOf(b.quadraId), st = t2m(b.inicio), en = t2m(fimOf(b));
+    const state = N >= en ? 'done' : (N >= st ? 'live' : '');
+    return `<div class="game ${state}" data-act="openBk" data-id="${b.id}"><div class="g-time"><b>${b.inicio}</b><small>${fimOf(b)}</small></div><div class="g-bar" style="--c:${c.cor}"></div>
+      <div class="g-info"><b>${esc(b.cliente)}</b><small>${esc(c.nome)} · ${esc(b.modalidade)}${b.serieId ? ' · Mensalista' : ''}</small></div>
+      <div class="g-tags">${state === 'live' ? '<span class="tag live">Ao vivo</span>' : ''}${b.status === 'pendente' ? '<span class="tag warn">Aguardando</span>' : ''}${pagTag(b)}</div></div>`;
+  }).join('') : emptyState('agenda', 'Nenhum jogo hoje', 'Os horários reservados para hoje aparecem aqui.');
+  const pendHtml = pend.length ? pend.slice(0, 8).map(b => `<div class="pend"><div class="g-info" data-act="openBk" data-id="${b.id}"><b>${esc(b.cliente)}</b><small>${fmtDS(b.data)} · ${b.inicio}–${fimOf(b)} · ${esc(courtOf(b.quadraId).nome)} · ${BRL(b.valor)}</small></div>
+      <div class="pend-actions"><button class="btn sm primary" data-act="confirmBk" data-id="${b.id}">${icon('check')} Confirmar</button><button class="btn sm ghost danger-t" data-act="recusarBk" data-id="${b.id}" title="Recusar">${icon('x')}</button></div></div>`).join('')
+    : emptyState('check', 'Tudo em dia', 'Nenhuma solicitação online pendente.');
+  const prox = Array.from({ length: 7 }, (_, i) => addDays(T, i)).map(d => ({ d, o: ocupacao(d), n: B.filter(b => b.data === d).length }));
+  const porMod = groupSum(bm, b => b.modalidade, b => Number(b.valor) || 0);
+  return {
+    title: 'Painel',
+    actions: `<a class="btn ghost hide-m" href="#/agenda">${icon('agenda')} Ver agenda</a><button class="btn primary" data-act="newBk">${icon('plus')} Nova reserva</button>`,
+    body: `<div class="kpis">${kpis.map(k => `<div class="kpi ${k.t || ''}">${icon(k.ic)}<small>${k.l}</small><b>${k.v}</b><span>${k.s}</span></div>`).join('')}</div>
+    <div class="cols">
+      <div class="card"><h3>${icon('clock')} Jogos de hoje <span class="sub">${fmtDLong(T)}</span></h3><div class="games">${games}</div></div>
+      <div class="stack">
+        <div class="card"><h3>${icon('link')} Solicitações online <span class="sub">${pend.length} pendente(s)</span></h3><div class="games">${pendHtml}</div></div>
+        <div class="card"><h3>${icon('agenda')} Ocupação — próximos 7 dias</h3><div class="bars">${prox.map(x => `<div class="barrow" data-act="goDay" data-d="${x.d}" title="${x.n} reserva(s)"><span>${x.d === T ? 'Hoje' : DIAS_C[wd(x.d)] + ' ' + fromDS(x.d).getDate()}</span><div class="bar"><i style="width:${x.o}%"></i></div><b>${x.o}%</b></div>`).join('')}</div></div>
+      </div>
+    </div>
+    <div class="card"><h3>${icon('financeiro')} Faturamento do mês por modalidade</h3>${hbars(porMod)}</div>`
+  };
+}
+
+/* ============================ AGENDA ============================ */
+function vAgenda() {
+  const cs = courtsA(), T = todayDS(), d = UI.date;
+  if (!cs.length) return { title: 'Agenda', body: emptyState('quadras', 'Nenhuma quadra ativa', 'Cadastre seus campos e quadras para começar a agendar.', `<a class="btn primary" href="#/quadras" style="margin-top:10px">${icon('plus')} Cadastrar quadra</a>`) };
+  if (!UI.weekCourt || !cs.find(c => c.id === UI.weekCourt)) UI.weekCourt = cs[0].id;
+  const ws = weekStart(d), strip = Array.from({ length: 7 }, (_, i) => addDays(ws, i)), dia = UI.agMode === 'dia';
+  const cols = dia ? cs.map(c => ({ date: d, court: c, label: c.nome, sub: (c.modalidades || []).join(' · '), today: false }))
+    : strip.map(x => ({ date: x, court: courtOf(UI.weekCourt), label: `${DIAS_C[wd(x)]} ${fmtDS(x)}`, sub: x === T ? 'Hoje' : (hoursOf(x) ? '' : 'Fechado'), today: x === T }));
+  const scope = dia ? activeBookings().filter(b => b.data === d) : activeBookings().filter(b => b.quadraId === UI.weekCourt && b.data >= ws && b.data <= addDays(ws, 6));
+  const res = scope.filter(isRes);
+  const occ = dia ? ocupacao(d) : Math.round(sum(strip.map(x => ocupacao(x, UI.weekCourt))) / Math.max(1, strip.filter(hoursOf).length));
+  const title = dia ? `${fmtDLong(d)}${d === T ? ' <em>· Hoje</em>' : ''}` : `Semana ${fmtDS(ws)} – ${fmtDS(addDays(ws, 6))}`;
+  return {
+    title: 'Agenda',
+    actions: `<button class="btn primary" data-act="newBk">${icon('plus')} Nova reserva</button>`,
+    body: `<div class="toolbar">
+      <div class="tb-group"><button class="icon-btn" data-act="dPrev" aria-label="Anterior">${icon('left')}</button><button class="icon-btn" data-act="dNext" aria-label="Próximo">${icon('right')}</button><button class="btn sm ghost" data-act="dToday">Hoje</button></div>
+      <span class="date-title">${title}</span>
+      <div class="tb-group" style="margin-left:auto"><input type="date" class="inp" id="agDate" value="${d}" data-model="date" style="width:150px">
+        <div class="seg"><button class="${dia ? 'on' : ''}" data-act="agMode" data-m="dia">Dia</button><button class="${dia ? '' : 'on'}" data-act="agMode" data-m="semana">Semana</button></div>
+        ${dia ? '' : `<select class="inp" id="agCourt" data-model="weekCourt" style="width:auto">${cs.map(c => `<option value="${c.id}" ${c.id === UI.weekCourt ? 'selected' : ''}>${esc(c.nome)}</option>`).join('')}</select>`}
+      </div>
+    </div>
+    <div class="day-strip">${strip.map(x => { const n = activeBookings().filter(b => b.data === x && isRes(b)).length; return `<button class="day-pill ${x === d ? 'on' : ''} ${x === T ? 'today' : ''} ${hoursOf(x) ? '' : 'closed'}" data-act="setDate" data-d="${x}" style="--o:${ocupacao(x)}%"><small>${x === T ? 'Hoje' : DIAS_C[wd(x)]}</small><b>${fromDS(x).getDate()}</b><em>${hoursOf(x) ? n + ' reserva' + (n === 1 ? '' : 's') : 'Fechado'}</em><i></i></button>`; }).join('')}</div>
+    <div class="sumbar"><span><b>${res.length}</b> reserva(s)</span><span>Previsto <b>${BRL(sum(res.map(b => b.valor)))}</b></span><span>Recebido <b>${BRL(sum(res.map(pagoV)))}</b></span><span>Ocupação <b>${occ}%</b></span>${res.filter(b => b.status === 'pendente').length ? `<span class="tag warn">${res.filter(b => b.status === 'pendente').length} aguardando confirmação</span>` : ''}</div>
+    <div class="grid-wrap">${renderGrid(cols)}</div>
+    <div class="legend"><span><i style="background:var(--ac)"></i>Confirmada</span><span><i style="background:repeating-linear-gradient(135deg,rgba(245,158,11,.6) 0 3px,transparent 3px 6px);border:1px dashed var(--warn)"></i>Aguardando confirmação</span><span><i style="background:repeating-linear-gradient(135deg,#64748B 0 3px,transparent 3px 6px)"></i>Bloqueio</span><span><i style="background:rgba(255,255,255,.06);border:1px solid var(--line2)"></i>Horário nobre (a partir das ${S().nobreInicio})</span><span><i style="background:#EF4444"></i>Agora</span><span>Clique em um horário livre para reservar.</span></div>`
+  };
+}
+function renderGrid(cols) {
+  const slot = Number(S().slot) || 60, T = todayDS(), N = nowMin(), AB = activeBookings();
+  let a = 1440, f = 0;
+  cols.forEach(c => { const h = hoursOf(c.date); if (h) { a = Math.min(a, h.abre); f = Math.max(f, h.fecha); } });
+  cols.forEach(c => AB.filter(b => b.data === c.date && b.quadraId === c.court.id).forEach(b => { a = Math.min(a, t2m(b.inicio)); f = Math.max(f, t2m(b.inicio) + Number(b.duracao)); }));
+  if (f <= a) return emptyState('ban', 'Fechado', `Nenhum horário de funcionamento ${UI.agMode === 'dia' ? 'neste dia' : 'nesta semana'}. Ajuste em Configurações → Funcionamento.`);
+  a = Math.floor(a / 30) * 30; f = Math.min(1440, Math.ceil(f / 30) * 30);
+  const rows = (f - a) / 30, R = m => 2 + (m - a) / 30;
+  let h = `<div class="grid" style="grid-template-columns:62px repeat(${cols.length},minmax(${UI.agMode === 'dia' ? 180 : 128}px,1fr));grid-template-rows:52px repeat(${rows},var(--rowh))">`;
+  h += '<div class="gh corner" style="grid-row:1;grid-column:1"></div>';
+  cols.forEach((c, i) => { h += `<div class="gh ${c.today ? 'today' : ''}" style="grid-row:1;grid-column:${i + 2};--c:${c.court.cor}"><b>${esc(c.label)}</b><small>${esc(c.sub || '')}</small></div>`; });
+  for (let m = a; m < f; m += 30) { const major = (m - a) % 60 === 0 || slot === 30; h += `<div class="tl ${major ? 'major' : ''}" style="grid-row:${R(m)};grid-column:1">${major ? m2t(m) : ''}</div>`; }
+  cols.forEach((c, i) => {
+    const gc = i + 2, ho = hoursOf(c.date), occ = occMap(c.date);
+    if (!ho) h += `<div class="cell closed" style="grid-row:2 / span ${rows};grid-column:${gc}"><span>Fechado</span></div>`;
+    else {
+      if (ho.abre > a) h += `<div class="cell closed" style="grid-row:2 / span ${(ho.abre - a) / 30};grid-column:${gc}"></div>`;
+      if (ho.fecha < f) h += `<div class="cell closed" style="grid-row:${R(ho.fecha)} / span ${(f - ho.fecha) / 30};grid-column:${gc}"></div>`;
+      for (let m = ho.abre; m < ho.fecha; m += slot) {
+        const end = Math.min(m + slot, ho.fecha), blocks = []; for (let x = m; x < end; x += 30) blocks.push(x);
+        const free = blocks.filter(x => !occ[blkKey(c.court.id, c.date, x)]); if (!free.length) continue;
+        const groups = free.length === blocks.length ? [[m, end - m]] : free.map(x => [x, 30]);
+        groups.forEach(([st, len]) => {
+          const past = c.date < T || (c.date === T && st + 30 <= N);
+          h += `<div class="cell free ${past ? 'past' : ''} ${isNobre(c.date, st) ? 'nobre' : ''}" style="grid-row:${R(st)} / span ${len / 30};grid-column:${gc}" data-act="newAt" data-q="${c.court.id}" data-d="${c.date}" data-t="${m2t(st)}" title="Reservar ${m2t(st)} · ${esc(c.court.nome)}"><span>${m2t(st)}</span><span class="fr-p">${len === slot && len >= 60 ? BRL(calcPreco(c.court, c.date, m2t(st), len)) : ''}</span><span class="fr-add">${icon('plus')}</span></div>`;
+        });
+      }
+    }
+    AB.filter(b => b.data === c.date && b.quadraId === c.court.id).forEach(b => {
+      const span = Math.max(1, Math.round(Number(b.duracao) / 30)), blq = b.tipo === 'bloqueio';
+      const tags = b.status === 'pendente' ? '<span class="tag warn">Aguardando</span>' : (b.presenca === 'faltou' ? '<span class="tag danger">Faltou</span>' : pagTag(b));
+      const tagsFull = `${b.status === 'pendente' ? '<span class="tag warn">Aguardando</span>' : ''}${pagTag(b)}${b.presenca === 'faltou' ? '<span class="tag danger">Faltou</span>' : ''}`;
+      h += `<div class="bk st-${b.status} ${span <= 1 ? 'sm' : ''} ${blq ? 'bloq' : ''}" style="grid-row:${R(t2m(b.inicio))} / span ${span};grid-column:${gc};--c:${c.court.cor}" data-act="openBk" data-id="${b.id}" title="${esc(b.cliente)} · ${b.inicio}–${fimOf(b)}">
+        <div class="bk-h">${blq ? icon('lock', 'xs') : ''}<b>${esc(b.cliente)}</b>${b.serieId ? icon('repeat', 'xs') : ''}${span <= 2 ? `<span class="bk-ti">${tags}</span>` : ''}</div>
+        <div class="bk-m">${b.inicio}–${fimOf(b)}${blq ? '' : ' · ' + esc(b.modalidade)}</div>
+        ${span > 2 ? `<div class="bk-t">${tagsFull}</div>` : ''}</div>`;
+    });
+    if (c.date === T && N >= a && N < f) { const blk = Math.floor((N - a) / 30) * 30 + a; h += `<div class="nowline" style="grid-row:${R(blk)};grid-column:${gc};--p:${((N - blk) / 30 * 100).toFixed(1)}%"></div>`; }
+  });
+  return h + '</div>';
+}
+
+/* ============================ FORMULÁRIO DE RESERVA ============================ */
+function openBookingForm(pre = {}, editId = null) {
+  const cs = courtsA(); if (!cs.length) { toast('Cadastre uma quadra primeiro', 'error'); location.hash = '#/quadras'; return; }
+  const ed = editId ? findB(editId) : null; if (editId && !ed) return toast('Reserva não encontrada', 'error');
+  const st = {
+    tipo: ed ? (ed.tipo || 'reserva') : (pre.tipo || 'reserva'), quadraId: ed ? ed.quadraId : (pre.quadraId || cs[0].id), data: ed ? ed.data : (pre.data || UI.date),
+    inicio: ed ? ed.inicio : (pre.inicio || ''), duracao: ed ? Number(ed.duracao) : Math.max(60, Number(S().slot) || 60), modalidade: ed ? ed.modalidade : '', manual: !!ed, skip: true
+  };
+  const courtList = ed && !cs.find(c => c.id === ed.quadraId) ? [...cs, courtOf(ed.quadraId)] : cs;
+  const ov = openModal(`<form id="bf" class="form ${st.tipo === 'bloqueio' ? 'is-blq' : ''}" autocomplete="off">
+    <div class="seg" id="bfTipo"><button type="button" data-t="reserva" class="${st.tipo === 'reserva' ? 'on' : ''}">${icon('ball', 'xs')} Reserva</button><button type="button" data-t="bloqueio" class="${st.tipo === 'bloqueio' ? 'on' : ''}">${icon('lock', 'xs')} Bloqueio / manutenção</button></div>
+    <div class="fgrid c2"><label>Quadra<select id="bfQ">${courtList.map(c => `<option value="${c.id}" ${c.id === st.quadraId ? 'selected' : ''}>${esc(c.nome)}</option>`).join('')}</select></label><label class="only-res">Modalidade<select id="bfM"></select></label><label class="only-blq">Motivo do bloqueio<input id="bfBM" placeholder="Ex.: manutenção, evento, torneio" value="${esc(ed && ed.tipo === 'bloqueio' ? ed.cliente : '')}"></label></div>
+    <div class="fgrid c3"><label>Data<input type="date" id="bfD" value="${st.data}" required></label><label>Início<select id="bfI"></select></label><label>Duração<select id="bfDur"></select></label></div>
+    <div id="bfAvail" class="avail"></div>
+    <div class="fgrid c2 only-res"><label>Cliente / time<input id="bfC" list="dlCli" placeholder="Nome do responsável ou do time" value="${esc(ed && ed.tipo !== 'bloqueio' ? ed.cliente : (pre.cliente || ''))}"></label><label>WhatsApp<input id="bfT" data-mask="phone" inputmode="tel" placeholder="(98) 99999-9999" value="${esc(fmtPhone(ed ? ed.telefone : (pre.telefone || '')))}"></label></div>
+    <datalist id="dlCli">${clientes().map(c => `<option value="${esc(c.nome)}">${esc(fmtPhone(c.tel))}</option>`).join('')}</datalist>
+    <div class="fgrid c4 only-res"><label>Valor (R$)<input id="bfV" type="number" step="0.01" min="0"></label><label>Pagamento<select id="bfP">${Object.entries(PAG_LABEL).map(([k, v]) => `<option value="${k}" ${ed && ed.pagamento === k ? 'selected' : ''}>${v}</option>`).join('')}</select></label><label id="bfVPw">Valor pago (R$)<input id="bfVP" type="number" step="0.01" min="0" value="${ed ? Number(ed.valorPago) || 0 : 0}"></label><label>Forma<select id="bfF">${FORMAS.map(x => `<option ${ed && ed.forma === x ? 'selected' : ''}>${x}</option>`).join('')}</select></label></div>
+    <div class="fgrid c2"><label class="only-res">Status<select id="bfS"><option value="confirmada">Confirmada</option><option value="pendente" ${ed && ed.status === 'pendente' ? 'selected' : ''}>Aguardando confirmação</option></select></label>
+      ${ed ? '' : `<div class="rep"><label class="chk"><input type="checkbox" id="bfR"> <span>${icon('repeat')} Mensalista — repetir toda semana</span></label><select id="bfRN" class="inp">${[4, 8, 12, 16, 24, 52].map(n => `<option value="${n}">${n} semanas</option>`).join('')}</select></div>`}</div>
+    <label>Observações<textarea id="bfO" rows="2" placeholder="Ex.: levar coletes, aniversário, cobrar sinal...">${esc(ed ? ed.obs : '')}</textarea></label>
+    <div class="m-foot"><button type="button" class="btn ghost" data-act="closeModal">Cancelar</button><button type="submit" class="btn primary" id="bfSave">${icon('check')} ${ed ? 'Salvar alterações' : 'Salvar'}</button></div>
+  </form>`, { title: ed ? 'Editar reserva' : 'Nova reserva', wide: true });
+  const el = id => ov.querySelector('#' + id);
+  const draft = () => ({ quadraId: el('bfQ').value, data: el('bfD').value, inicio: el('bfI').value, duracao: Number(el('bfDur').value) || 60 });
+  function fillMods() { const c = courtOf(el('bfQ').value); const cur = el('bfM').value || st.modalidade; const mods = [...(c.modalidades || [])]; if (cur && cur !== '—' && !mods.includes(cur)) mods.push(cur); el('bfM').innerHTML = mods.map(m => `<option ${m === cur ? 'selected' : ''}>${esc(m)}</option>`).join(''); }
+  function fillTimes() {
+    const d = el('bfD').value, h = d ? hoursOf(d) : null, cur = el('bfI').value || st.inicio; const opts = [];
+    if (h) for (let m = h.abre; m < h.fecha; m += 30) opts.push(m2t(m));
+    if (cur && !opts.includes(cur)) opts.unshift(cur);
+    el('bfI').innerHTML = opts.length ? opts.map(t => `<option ${t === cur ? 'selected' : ''}>${t}</option>`).join('') : '<option value="">Fechado neste dia</option>';
+    fillDur();
+  }
+  function fillDur() {
+    const d = el('bfD').value, h = d ? hoursOf(d) : null, ini = el('bfI').value, cur = Number(el('bfDur').value) || st.duracao;
+    const max = h && ini ? h.fecha - t2m(ini) : 240; const opts = [30, 60, 90, 120, 150, 180, 240, 300].filter(x => x <= Math.max(max, 30));
+    if (!opts.includes(cur)) opts.push(cur); opts.sort((x, y) => x - y);
+    el('bfDur').innerHTML = opts.map(x => `<option value="${x}" ${x === cur ? 'selected' : ''}>${durLabel(x)}</option>`).join('');
+  }
+  function occurrences() { const b = draft(); const rep = el('bfR') && el('bfR').checked; const n = rep ? Number(el('bfRN').value) : 1; return Array.from({ length: n }, (_, i) => ({ ...b, id: '_' + i, data: addDays(b.data, 7 * i) })); }
+  function refresh() {
+    const b = draft(), c = courtOf(b.quadraId), blq = st.tipo === 'bloqueio';
+    if (!st.manual && b.inicio) el('bfV').value = calcPreco(c, b.data, b.inicio, b.duracao).toFixed(2);
+    el('bfVPw').style.display = el('bfP').value === 'sinal' ? '' : 'none';
+    const av = el('bfAvail');
+    if (!b.data || !b.inicio) { av.className = 'avail bad'; av.innerHTML = 'Escolha uma data com horário de funcionamento.'; return; }
+    const occs = occurrences(); const conf = findConflicts(occs, ed ? [ed.id] : []);
+    const fechados = occs.filter(o => !hoursOf(o.data)); const now = new Date(); const dt = fromDS(b.data); dt.setMinutes(t2m(b.inicio));
+    const pastNote = dt < now ? '<span class="hint">Esse horário já passou — será salvo como registro retroativo.</span>' : '';
+    if (occs.length === 1) {
+      if (conf.length) { const x = conf[0].existente; av.className = 'avail bad'; av.innerHTML = `${icon('x', 'xs')} Ocupado por <b>${esc(x.cliente)}</b> (${x.inicio}–${fimOf(x)}). Escolha outro horário ou quadra.`; }
+      else { av.className = 'avail ok'; av.innerHTML = `<span>${icon('check', 'xs')} Horário livre · ${esc(c.nome)} · ${b.inicio}–${m2t(t2m(b.inicio) + b.duracao)}${blq ? '' : ' · ' + BRL(el('bfV').value)}</span>${pastNote}`; }
+    } else {
+      const bad = new Set([...conf.map(x => x.nova.id), ...fechados.map(o => o.id)]); const okN = occs.length - bad.size; const v = Number(el('bfV').value) || 0;
+      if (!bad.size) { av.className = 'avail ok'; av.innerHTML = `<span>${icon('repeat', 'xs')} ${occs.length} datas livres (toda ${DIAS[wd(b.data)].toLowerCase()}, até ${fmtD(occs[occs.length - 1].data)})${blq ? '' : ` · ${BRL(v)} por jogo · total ${BRL(v * occs.length)}`}</span>${pastNote}`; }
+      else { av.className = 'avail warn'; av.innerHTML = `<span>${icon('alert', 'xs')} ${bad.size} de ${occs.length} datas indisponíveis: ${occs.filter(o => bad.has(o.id)).map(o => fmtDS(o.data)).join(', ')}.</span><label class="chk"><input type="checkbox" id="bfSkip" ${st.skip ? 'checked' : ''}> Pular essas datas e agendar as outras ${okN}</label>`; }
+    }
+  }
+  function setTipo(t) { st.tipo = t; el('bf').classList.toggle('is-blq', t === 'bloqueio'); ov.querySelectorAll('#bfTipo button').forEach(x => x.classList.toggle('on', x.dataset.t === t)); el('bfSave').innerHTML = `${icon('check')} ${ed ? 'Salvar alterações' : (t === 'bloqueio' ? 'Bloquear horário' : 'Confirmar reserva')}`; refresh(); }
+  fillMods(); fillTimes(); setTipo(st.tipo);
+  if (ed) el('bfV').value = (Number(ed.valor) || 0).toFixed(2);
+  ov.querySelector('#bfTipo').addEventListener('click', e => { const b = e.target.closest('[data-t]'); if (b) setTipo(b.dataset.t); });
+  el('bfQ').addEventListener('change', () => { st.manual = false; fillMods(); refresh(); });
+  el('bfD').addEventListener('change', () => { st.manual = false; fillTimes(); refresh(); });
+  el('bfI').addEventListener('change', () => { st.manual = false; fillDur(); refresh(); });
+  el('bfDur').addEventListener('change', () => { st.manual = false; refresh(); });
+  el('bfV').addEventListener('input', () => { st.manual = true; refresh(); });
+  el('bfP').addEventListener('change', () => { if (el('bfP').value === 'sinal' && !(Number(el('bfVP').value) > 0)) el('bfVP').value = (Math.round((Number(el('bfV').value) || 0) * (Number(S().sinalPct) || 50)) / 100).toFixed(2); refresh(); });
+  ov.addEventListener('change', e => { if (e.target.id === 'bfR' || e.target.id === 'bfRN') refresh(); if (e.target.id === 'bfSkip') st.skip = e.target.checked; });
+  el('bfC').addEventListener('input', () => { const n = norm(el('bfC').value.trim()); const c = clientes().find(x => norm(x.nome) === n); if (c && c.tel && !onlyDigits(el('bfT').value)) el('bfT').value = fmtPhone(c.tel); });
+  el('bf').onsubmit = async e => {
+    e.preventDefault(); const b = draft(), blq = st.tipo === 'bloqueio';
+    if (!b.inicio) return toast('Selecione um horário', 'error');
+    const nome = blq ? (el('bfBM').value.trim() || 'Bloqueio') : el('bfC').value.trim();
+    if (!nome) { el('bfC').focus(); return toast('Informe o nome do cliente ou time', 'error'); }
+    const valor = blq ? 0 : Math.max(0, Number(el('bfV').value) || 0); const pag = blq ? 'pendente' : el('bfP').value;
+    const base = { ...b, tipo: st.tipo, modalidade: blq ? '—' : el('bfM').value, cliente: nome, telefone: blq ? '' : onlyDigits(el('bfT').value), valor, pagamento: pag, forma: el('bfF').value, obs: el('bfO').value.trim(), status: blq ? 'confirmada' : el('bfS').value };
+    base.valorPago = pag === 'pago' ? valor : pag === 'sinal' ? Math.min(valor, Number(el('bfVP').value) || 0) : 0;
+    const btn = el('bfSave'); btn.disabled = true;
+    try {
+      if (ed) { await Store.updateBooking(ed.id, base); closeModal(); toast('Reserva atualizada', 'ok'); return; }
+      const occs = occurrences(); const sid = occs.length > 1 ? uid() : '';
+      let list = occs.map((o, i) => ({ ...newBookingDefaults(), ...base, id: uid(), data: o.data, serieId: sid, pagamento: i === 0 ? base.pagamento : 'pendente', valorPago: i === 0 ? base.valorPago : 0, obs: sid && !blq ? (base.obs || 'Mensalista') : base.obs }));
+      if (sid) {
+        const bad = new Set(findConflicts(list).map(c => c.nova.id)); list.forEach(x => { if (!hoursOf(x.data)) bad.add(x.id); });
+        if (bad.size) { if (!st.skip) { btn.disabled = false; return toast('Há datas ocupadas na série. Marque "Pular essas datas" ou mude o horário.', 'error'); } list = list.filter(x => !bad.has(x.id)); }
+      }
+      if (!list.length) { btn.disabled = false; return toast('Nenhuma data disponível', 'error'); }
+      await Store.createBookings(list); closeModal();
+      toast(blq ? 'Horário bloqueado' : (sid ? `${list.length} jogos do mensalista agendados` : 'Reserva salva!'), 'ok');
+      if (!blq) openBookingDetails(list[0].id, { fresh: true });
+    } catch (err) { btn.disabled = false; handleErr(err); refresh(); }
+  };
+}
+
+/* ============================ DETALHES / AÇÕES DA RESERVA ============================ */
+function openBookingDetails(id, opt = {}) {
+  const b = findB(id); if (!b) return toast('Reserva não encontrada', 'error');
+  const c = courtOf(b.quadraId), T = todayDS(), blq = b.tipo === 'bloqueio';
+  const serie = b.serieId ? Store.s.bookings.filter(x => x.serieId === b.serieId).sort(byDT) : []; const idx = serie.findIndex(x => x.id === b.id);
+  const futSerie = serie.filter(x => x.data >= b.data && x.status !== 'cancelada').length;
+  const act = b.status !== 'cancelada';
+  let html = opt.fresh ? `<div class="success-banner">${icon('check')} ${opt.fresh === 'confirm' ? 'Reserva confirmada!' : 'Reserva registrada!'} Envie a confirmação para o cliente no WhatsApp.</div>` : '';
+  html += `<div class="det-head" style="--c:${c.cor}"><div><small>${esc(c.nome)}${blq ? '' : ' · ' + esc(b.modalidade)}</small><h2>${blq ? icon('lock') + ' ' : ''}${esc(b.cliente)}</h2><p>${fmtDLong(b.data)} · <b>${b.inicio} – ${fimOf(b)}</b> (${durLabel(Number(b.duracao))})</p></div>
+    <div class="det-tags">${statusTag(b)}${pagTag(b)}${b.serieId ? `<span class="tag">${icon('repeat', 'xs')} ${blq ? 'Série' : 'Mensalista'} ${idx + 1}/${serie.length}</span>` : ''}${b.origem === 'online' ? '<span class="tag info">Pelo link</span>' : ''}</div></div>`;
+  if (!blq) html += `<div class="det-grid">
+      <div><small>WhatsApp</small><b>${b.telefone ? fmtPhone(b.telefone) : '—'}</b></div><div><small>Valor</small><b>${BRL(b.valor)}</b></div><div><small>Pago</small><b>${BRL(pagoV(b))}</b></div>
+      <div><small>Saldo</small><b class="${saldo(b) > 0 ? 'warn-t' : ''}">${BRL(saldo(b))}</b></div><div><small>Forma de pagamento</small><b>${esc(b.forma || '—')}</b></div><div><small>Presença</small><b>${b.presenca === 'compareceu' ? 'Compareceu' : b.presenca === 'faltou' ? 'Faltou' : '—'}</b></div></div>`;
+  if (b.obs) html += `<div class="obs">${esc(b.obs)}</div>`;
+  if (!act) html += `<div class="avail bad">Desmarcada em ${new Date(b.canceladoEm || Date.now()).toLocaleString('pt-BR')}${b.motivoCancel ? ' · Motivo: ' + esc(b.motivoCancel) : ''}</div>`;
+  if (act && !blq) html += `<div class="det-actions">
+      ${b.status === 'pendente' ? `<button class="btn primary" data-act="confirmBk" data-id="${b.id}">${icon('check')} Confirmar reserva</button>` : ''}
+      <a class="btn wa" href="${waLink(b.telefone, fillTpl(S().msgConfirmacao, b))}" target="_blank" rel="noopener" data-act="ext">${icon('wa')} Enviar confirmação</a>
+      ${saldo(b) > 0 ? `<button class="btn" data-act="payBk" data-id="${b.id}">${icon('cash')} Registrar pagamento</button><a class="btn ghost" href="${waLink(b.telefone, fillTpl(S().msgCobranca, b))}" target="_blank" rel="noopener" data-act="ext">${icon('wa')} Cobrar saldo</a>` : ''}
+      ${b.data <= T ? `<div class="seg sm"><button class="${b.presenca === 'compareceu' ? 'on' : ''}" data-act="presBk" data-id="${b.id}" data-v="compareceu">Compareceu</button><button class="${b.presenca === 'faltou' ? 'on danger' : ''}" data-act="presBk" data-id="${b.id}" data-v="faltou">Faltou</button></div>` : ''}
+    </div>`;
+  const left = blq ? `<button class="btn ghost danger-t" data-act="delBk" data-id="${b.id}">${icon('trash')} Remover bloqueio</button>${b.serieId && futSerie > 1 ? `<button class="btn ghost danger-t" data-act="delSerie" data-id="${b.id}">Remover série (${futSerie})</button>` : ''}`
+    : act ? `<button class="btn ghost danger-t" data-act="cancelBk" data-id="${b.id}">${icon('ban')} Desmarcar</button>` : `<button class="btn ghost danger-t" data-act="delBk" data-id="${b.id}">${icon('trash')} Excluir registro</button>`;
+  const right = act ? `<button class="btn" data-act="editBk" data-id="${b.id}">${icon('edit')} Editar</button>` : `<button class="btn" data-act="reactBk" data-id="${b.id}">${icon('repeat')} Reativar</button>`;
+  html += `<div class="m-foot spread"><div>${left}</div><div>${right}<button class="btn ghost" data-act="closeModal">Fechar</button></div></div>`;
+  html += `<p class="hint">Criada em ${new Date(b.criadoEm || Date.now()).toLocaleString('pt-BR')} · ${b.origem === 'online' ? 'pelo link de reservas' + (b.utm && b.utm.source ? ' · origem: ' + esc([b.utm.source, b.utm.medium, b.utm.campaign].filter(Boolean).join(' / ')) : '') : 'pelo painel'} · código #${b.id.slice(-6).toUpperCase()}</p>`;
+  openModal(html, { title: blq ? 'Horário bloqueado' : 'Detalhes da reserva', wide: true });
+}
+function refreshDetails(id) { closeAllModals(); if (findB(id)) openBookingDetails(id); }
+function openCancel(id) {
+  const b = findB(id); if (!b) return;
+  const fut = b.serieId ? Store.s.bookings.filter(x => x.serieId === b.serieId && x.data >= b.data && x.status !== 'cancelada').length : 0;
+  const ov = openModal(`<p>Desmarcar <b>${esc(b.cliente)}</b> · ${fmtDLong(b.data)}, ${b.inicio}–${fimOf(b)}? <span class="muted">O horário volta a ficar livre na agenda e na página de reservas.</span></p>
+    <div class="form"><div class="fgrid c2"><label>Motivo<select id="cMot">${MOTIVOS.map(m => `<option>${m}</option>`).join('')}</select></label><label>Detalhes (opcional)<input id="cDet" placeholder="Ex.: remarcou para sábado"></label></div>
+    ${fut > 1 ? `<div class="radio-list"><label class="chk"><input type="radio" name="cEsc" value="um" checked> Apenas esta data</label><label class="chk"><input type="radio" name="cEsc" value="serie"> Esta e todas as próximas do mensalista (${fut} jogos)</label></div>` : ''}
+    <label class="chk"><input type="checkbox" id="cWa" ${b.telefone ? 'checked' : 'disabled'}> Avisar o cliente no WhatsApp</label>
+    <div class="m-foot"><button type="button" class="btn ghost" data-act="closeModal">Voltar</button><button type="button" class="btn danger" id="cOk">${icon('ban')} Desmarcar e liberar horário</button></div></div>`, { title: 'Desmarcar reserva' });
+  ov.querySelector('#cOk').onclick = async () => {
+    const det = ov.querySelector('#cDet').value.trim(); const mot = ov.querySelector('#cMot').value + (det ? ' — ' + det : '');
+    const serie = (ov.querySelector('input[name=cEsc]:checked') || {}).value === 'serie'; const wa = ov.querySelector('#cWa').checked;
+    try {
+      const msg = fillTpl(S().msgCancelamento, b);
+      if (serie) { const n = await Store.cancelSeries(b.serieId, b.data, mot); toast(`${n} jogos desmarcados — horários liberados`, 'ok'); }
+      else { await Store.cancelBooking(id, mot); toast('Reserva desmarcada — horário liberado', 'ok'); }
+      closeAllModals(); if (wa && b.telefone) window.open(waLink(b.telefone, msg), '_blank');
+    } catch (e) { handleErr(e); }
+  };
+}
+function openPay(id) {
+  const b = findB(id); if (!b) return;
+  const ov = openModal(`<p class="muted">${esc(b.cliente)} · ${fmtD(b.data)} ${b.inicio} · Total ${BRL(b.valor)} · Já pago ${BRL(pagoV(b))}</p>
+    <div class="form"><div class="fgrid c2"><label>Valor recebido (R$)<input id="pyV" type="number" step="0.01" min="0" value="${saldo(b).toFixed(2)}"></label><label>Forma<select id="pyF">${FORMAS.map(f => `<option ${f === b.forma ? 'selected' : ''}>${f}</option>`).join('')}</select></label></div>
+    <div class="m-foot"><button type="button" class="btn ghost" data-act="closeModal">Voltar</button><button type="button" class="btn primary" id="pyOk">${icon('check')} Registrar</button></div></div>`, { title: 'Registrar pagamento' });
+  ov.querySelector('#pyOk').onclick = async () => {
+    const v = Number(ov.querySelector('#pyV').value) || 0; if (v <= 0) return toast('Informe um valor', 'error');
+    const tot = Math.min(Number(b.valor) || 0, pagoV(b) + v);
+    try {
+      await Store.updateBooking(id, { pagamento: tot >= (Number(b.valor) || 0) - 0.009 ? 'pago' : 'sinal', valorPago: Math.round(tot * 100) / 100, forma: ov.querySelector('#pyF').value });
+      toast('Pagamento registrado', 'ok'); closeAllModals(); if (route() !== 'financeiro') openBookingDetails(id);
+    } catch (e) { handleErr(e); }
+  };
+}
+
+/* ============================ RESERVAS (LISTA) ============================ */
+function filterReservas() {
+  const f = UI.f, q = norm(f.q);
+  let L = Store.s.bookings.filter(b => b.data >= f.de && b.data <= f.ate);
+  if (f.quadra !== 'all') L = L.filter(b => b.quadraId === f.quadra);
+  if (f.status === 'ativas') L = L.filter(b => b.status !== 'cancelada'); else if (f.status === 'bloqueio') L = L.filter(b => b.tipo === 'bloqueio'); else if (f.status !== 'todas') L = L.filter(b => b.status === f.status);
+  if (f.pag !== 'all') L = L.filter(b => isRes(b) && b.status !== 'cancelada' && (f.pag === 'aberto' ? saldo(b) > 0 : b.pagamento === f.pag));
+  if (q) L = L.filter(b => norm([b.cliente, b.telefone, fmtPhone(b.telefone), courtOf(b.quadraId).nome, b.modalidade, b.obs].join(' ')).includes(q));
+  return L.sort(byDT);
+}
+function vReservas() {
+  const f = UI.f, L = filterReservas(), A = L.filter(b => b.status !== 'cancelada' && isRes(b));
+  let lastD = '', rows = '';
+  L.forEach(b => {
+    if (b.data !== lastD) { lastD = b.data; const n = L.filter(x => x.data === b.data).length; rows += `<tr class="grp"><td colspan="9">${fmtDLong(b.data)} · ${fmtD(b.data)} · ${n} registro(s)</td></tr>`; }
+    const c = courtOf(b.quadraId);
+    rows += `<tr class="click ${b.status === 'cancelada' ? 'cancel' : ''}" data-act="openBk" data-id="${b.id}"><td><b>${b.inicio}</b> – ${fimOf(b)}</td><td><span class="dot" style="--c:${c.cor}"></span>${esc(c.nome)}</td><td>${esc(b.modalidade)}</td>
+      <td class="nm"><b>${esc(b.cliente)}</b>${b.serieId ? ' ' + icon('repeat', 'xs') : ''}</td><td>${b.telefone ? `${fmtPhone(b.telefone)} <a class="wa-mini" href="${waLink(b.telefone, '')}" target="_blank" rel="noopener" data-act="ext" title="WhatsApp">${icon('wa', 'xs')}</a>` : '—'}</td>
+      <td class="num">${isRes(b) ? BRL(b.valor) : '—'}</td><td class="num">${saldo(b) > 0 ? `<span class="warn-t">${BRL(saldo(b))}</span>` : '—'}</td><td>${pagTag(b)}</td><td>${statusTag(b)}${b.origem === 'online' ? ` <span class="tag info" title="${esc(b.utm && b.utm.source ? 'Origem: ' + b.utm.source : 'Link de reservas')}">Link${b.utm && b.utm.source ? ' · ' + esc(b.utm.source) : ''}</span>` : ''}</td></tr>`;
+  });
+  return {
+    title: 'Reservas',
+    actions: `<button class="btn ghost" data-act="csvReservas">${icon('download')} <span class="hide-m">Exportar CSV</span></button><button class="btn primary" data-act="newBk">${icon('plus')} Nova reserva</button>`,
+    body: `<div class="filters">
+      <div class="search">${icon('search')}<input id="fQ" placeholder="Buscar cliente, telefone, quadra, observação..." value="${esc(f.q)}" data-model="f.q"></div>
+      <div class="dates"><input type="date" id="fDe" value="${f.de}" data-model="f.de"> até <input type="date" id="fAte" value="${f.ate}" data-model="f.ate"></div>
+      <select id="fQd" data-model="f.quadra"><option value="all">Todas as quadras</option>${courtsAll().map(c => `<option value="${c.id}" ${f.quadra === c.id ? 'selected' : ''}>${esc(c.nome)}</option>`).join('')}</select>
+      <select id="fSt" data-model="f.status">${[['ativas', 'Ativas'], ['confirmada', 'Confirmadas'], ['pendente', 'Aguardando confirmação'], ['cancelada', 'Desmarcadas'], ['bloqueio', 'Bloqueios'], ['todas', 'Todas']].map(([k, v]) => `<option value="${k}" ${f.status === k ? 'selected' : ''}>${v}</option>`).join('')}</select>
+      <select id="fPg" data-model="f.pag">${[['all', 'Qualquer pagamento'], ['pago', 'Pagas'], ['sinal', 'Com sinal'], ['pendente', 'A pagar'], ['aberto', 'Com saldo em aberto']].map(([k, v]) => `<option value="${k}" ${f.pag === k ? 'selected' : ''}>${v}</option>`).join('')}</select>
+    </div>
+    <div class="filters"><div class="seg sm">${[['hoje', 'Hoje'], ['semana', 'Esta semana'], ['mes', 'Este mês'], ['prox', 'Próximos 30 dias'], ['pass', 'Últimos 30 dias']].map(([k, v]) => `<button data-act="range" data-r="${k}">${v}</button>`).join('')}</div></div>
+    <div class="table-wrap">${L.length ? `<table><thead><tr><th>Horário</th><th>Quadra</th><th>Modalidade</th><th>Cliente</th><th>WhatsApp</th><th class="num">Valor</th><th class="num">Saldo</th><th>Pagamento</th><th>Status</th></tr></thead><tbody>${rows}</tbody></table>` : emptyState('search', 'Nenhuma reserva encontrada', 'Ajuste o período ou os filtros.')}</div>
+    <div class="totals"><span><b>${A.length}</b> reserva(s) ativa(s)</span><span>Total <b>${BRL(sum(A.map(b => b.valor)))}</b></span><span>Recebido <b>${BRL(sum(A.map(pagoV)))}</b></span><span>Em aberto <b class="warn-t">${BRL(sum(A.map(saldo)))}</b></span><span>${L.filter(b => b.status === 'cancelada').length} desmarcada(s)</span></div>`
+  };
+}
+
+/* ============================ CLIENTES ============================ */
+function vClientes() {
+  const T = todayDS(), all = clientes(), q = norm(UI.cli.q); let L = all;
+  if (q) L = L.filter(c => norm(c.nome + ' ' + c.tel + ' ' + fmtPhone(c.tel)).includes(q));
+  const sorts = { reservas: (a, b) => b.ativas - a.ativas, gasto: (a, b) => b.gasto - a.gasto, nome: (a, b) => a.nome.localeCompare(b.nome), recente: (a, b) => (b.ult || '').localeCompare(a.ult || ''), aberto: (a, b) => b.aberto - a.aberto };
+  L.sort(sorts[UI.cli.sort] || sorts.reservas);
+  const mes = T.slice(0, 7);
+  return {
+    title: 'Clientes',
+    actions: `<button class="btn ghost" data-act="csvClientes">${icon('download')} <span class="hide-m">Exportar CSV</span></button>`,
+    body: `<div class="kpis"><div class="kpi ac">${icon('clientes')}<small>Clientes</small><b>${all.length}</b><span>Cadastrados pelas reservas</span></div>
+      <div class="kpi">${icon('repeat')}<small>Mensalistas ativos</small><b>${all.filter(c => c.mensal).length}</b><span>Com jogos fixos agendados</span></div>
+      <div class="kpi">${icon('plus')}<small>Novos este mês</small><b>${all.filter(c => c.first && c.first.startsWith(mes)).length}</b><span>Primeira reserva em ${MESES[new Date().getMonth()]}</span></div>
+      <div class="kpi ${all.some(c => c.aberto > 0) ? 'warn' : ''}">${icon('alert')}<small>Com saldo em aberto</small><b>${all.filter(c => c.aberto > 0).length}</b><span>${BRL(sum(all.map(c => c.aberto)))} a receber</span></div></div>
+    <div class="filters"><div class="search">${icon('search')}<input id="cQ" placeholder="Buscar por nome ou telefone..." value="${esc(UI.cli.q)}" data-model="cli.q"></div>
+      <select id="cSort" data-model="cli.sort">${[['reservas', 'Mais reservas'], ['gasto', 'Maior valor'], ['aberto', 'Maior saldo em aberto'], ['recente', 'Jogou mais recente'], ['nome', 'Nome (A–Z)']].map(([k, v]) => `<option value="${k}" ${UI.cli.sort === k ? 'selected' : ''}>${v}</option>`).join('')}</select></div>
+    <div class="table-wrap">${L.length ? `<table><thead><tr><th>Cliente / time</th><th>WhatsApp</th><th class="num">Reservas</th><th class="num">Faltas</th><th class="num">Desmarques</th><th class="num">Total</th><th class="num">Em aberto</th><th>Último jogo</th><th>Próximo jogo</th></tr></thead><tbody>
+      ${L.map(c => `<tr class="click" data-act="openCli" data-k="${esc(c.key)}"><td><b>${esc(c.nome)}</b> ${c.mensal ? '<span class="tag ok">Mensalista</span>' : ''}</td><td>${c.tel ? `${fmtPhone(c.tel)} <a class="wa-mini" href="${waLink(c.tel, `Olá, ${firstName(c.nome)}!`)}" target="_blank" rel="noopener" data-act="ext">${icon('wa', 'xs')}</a>` : '—'}</td>
+        <td class="num">${c.ativas}</td><td class="num">${c.faltas || '—'}</td><td class="num">${c.canc || '—'}</td><td class="num">${BRL(c.gasto)}</td><td class="num">${c.aberto > 0 ? `<span class="warn-t">${BRL(c.aberto)}</span>` : '—'}</td><td>${c.ult ? fmtD(c.ult) : '—'}</td><td>${c.prox ? fmtD(c.prox) : '—'}</td></tr>`).join('')}
+      </tbody></table>` : emptyState('clientes', 'Nenhum cliente encontrado', 'Os clientes são criados automaticamente a cada reserva.')}</div>`
+  };
+}
+function openClient(k) {
+  const c = clientes().find(x => x.key === k); if (!c) return;
+  const L = Store.s.bookings.filter(b => isRes(b) && (onlyDigits(b.telefone) || ('n:' + norm(b.cliente))) === k).sort((a, b) => byDT(b, a));
+  openModal(`<div class="det-head" style="--c:var(--ac)"><div><small>${c.mensal ? 'Mensalista' : 'Cliente'} desde ${c.first ? fmtD(c.first) : '—'}</small><h2>${esc(c.nome)}</h2><p>${c.tel ? fmtPhone(c.tel) : 'Sem WhatsApp'}</p></div><div class="det-tags">${c.mensal ? '<span class="tag ok">Mensalista</span>' : ''}${c.faltas ? `<span class="tag danger">${c.faltas} falta(s)</span>` : ''}</div></div>
+    <div class="det-grid"><div><small>Reservas</small><b>${c.ativas}</b></div><div><small>Total em reservas</small><b>${BRL(c.gasto)}</b></div><div><small>Em aberto</small><b class="${c.aberto > 0 ? 'warn-t' : ''}">${BRL(c.aberto)}</b></div></div>
+    <div class="det-actions">${c.tel ? `<a class="btn wa" href="${waLink(c.tel, `Olá, ${firstName(c.nome)}!`)}" target="_blank" rel="noopener" data-act="ext">${icon('wa')} WhatsApp</a>` : ''}<button class="btn primary" data-act="newFor" data-n="${esc(c.nome)}" data-t="${esc(c.tel)}">${icon('plus')} Nova reserva</button></div>
+    <div class="table-wrap" style="max-height:320px"><table><thead><tr><th>Data</th><th>Horário</th><th>Quadra</th><th class="num">Valor</th><th>Pagamento</th><th>Status</th></tr></thead><tbody>
+    ${L.map(b => `<tr class="click ${b.status === 'cancelada' ? 'cancel' : ''}" data-act="openBk" data-id="${b.id}"><td>${fmtD(b.data)}</td><td>${b.inicio}–${fimOf(b)}</td><td>${esc(courtOf(b.quadraId).nome)}</td><td class="num">${BRL(b.valor)}</td><td>${pagTag(b)}</td><td>${statusTag(b)}</td></tr>`).join('')}
+    </tbody></table></div>`, { title: 'Ficha do cliente', wide: true });
+}
+
+/* ============================ FINANCEIRO ============================ */
+function finData() {
+  const mes = UI.finMes || todayDS().slice(0, 7); const all = Store.s.bookings.filter(b => b.data.startsWith(mes) && isRes(b));
+  return { mes, all, B: all.filter(b => b.status !== 'cancelada') };
+}
+const origemLabel = b => b.origem !== 'online' ? 'Painel / balcão' : 'Link · ' + ((b.utm && b.utm.source) || 'direto') + (b.utm && b.utm.campaign ? ' (' + b.utm.campaign + ')' : '');
+function vFinanceiro() {
+  const { mes, all, B } = finData(); const [y, m] = mes.split('-').map(Number); const dim = new Date(y, m, 0).getDate(), T = todayDS();
+  const prev = sum(B.map(b => b.valor)), rec = sum(B.map(pagoV)), canc = all.length - B.length, faltas = B.filter(b => b.presenca === 'faltou').length;
+  const horas = sum(B.map(b => Number(b.duracao))) / 60;
+  const porQ = courtsAll().map(c => ({ label: c.nome, c: c.cor, v: sum(B.filter(b => b.quadraId === c.id).map(b => b.valor)) })).sort((a, b) => b.v - a.v);
+  const porMod = groupSum(B, b => b.modalidade, b => Number(b.valor) || 0);
+  const porForma = groupSum(B.filter(b => pagoV(b) > 0), b => b.forma || '—', pagoV);
+  const porDia = [1, 2, 3, 4, 5, 6, 0].map(i => ({ label: DIAS[i], v: sum(B.filter(b => wd(b.data) === i).map(b => b.valor)) }));
+  const nobre = sum(B.filter(b => isNobre(b.data, t2m(b.inicio))).map(b => b.valor));
+  const daily = Array.from({ length: dim }, (_, i) => { const d = `${mes}-${pad(i + 1)}`; return { d, v: sum(B.filter(b => b.data === d).map(b => b.valor)) }; });
+  const mx = Math.max(1, ...daily.map(x => x.v));
+  const pend = activeBookings().filter(b => isRes(b) && b.data <= T && saldo(b) > 0).sort((a, b) => byDT(b, a)).slice(0, 60);
+  return {
+    title: 'Financeiro',
+    actions: `<button class="btn ghost" data-act="csvFin">${icon('download')} <span class="hide-m">Exportar CSV</span></button>`,
+    body: `<div class="toolbar"><div class="tb-group"><button class="icon-btn" data-act="mPrev">${icon('left')}</button><button class="icon-btn" data-act="mNext">${icon('right')}</button></div><span class="date-title" style="text-transform:capitalize">${MESES[m - 1]} de ${y}</span><input type="month" class="inp" id="finMes" value="${mes}" data-model="finMes" style="width:170px;margin-left:auto"></div>
+    <div class="kpis"><div class="kpi ac">${icon('financeiro')}<small>Faturamento previsto</small><b>${BRL(prev)}</b><span>${B.length} reservas · ${horas.toLocaleString('pt-BR')}h vendidas</span></div>
+      <div class="kpi">${icon('cash')}<small>Recebido</small><b>${BRL(rec)}</b><span>${prev ? Math.round(rec / prev * 100) : 0}% do previsto</span></div>
+      <div class="kpi ${prev - rec > 0 ? 'warn' : ''}">${icon('alert')}<small>A receber</small><b>${BRL(prev - rec)}</b><span>Inclui jogos futuros do mês</span></div>
+      <div class="kpi">${icon('ball')}<small>Ticket médio</small><b>${BRL(B.length ? prev / B.length : 0)}</b><span>Horário nobre: ${prev ? Math.round(nobre / prev * 100) : 0}% da receita</span></div>
+      <div class="kpi">${icon('ban')}<small>Desmarques / faltas</small><b>${canc} / ${faltas}</b><span>${all.length ? Math.round(canc / all.length * 100) : 0}% de desmarque no mês</span></div></div>
+    <div class="card" style="margin-bottom:14px"><h3>${icon('agenda')} Faturamento por dia <span class="sub">Passe o mouse para ver o valor</span></h3><div class="vbars">${daily.map(x => `<div class="vb ${x.d === T ? 'today' : ''} ${x.v ? '' : 'zero'}" title="${fmtD(x.d)}: ${BRL(x.v)}" data-act="goDay" data-d="${x.d}" style="cursor:pointer"><i style="height:${(x.v / mx * 100).toFixed(1)}%"></i><small>${Number(x.d.slice(8))}</small></div>`).join('')}</div></div>
+    <div class="cols eq"><div class="card"><h3>${icon('quadras')} Por quadra</h3>${hbars(porQ)}</div><div class="card"><h3>${icon('ball')} Por modalidade</h3>${hbars(porMod)}</div></div>
+    <div class="cols eq"><div class="card"><h3>${icon('clock')} Por dia da semana</h3>${hbars(porDia)}</div><div class="card"><h3>${icon('cash')} Recebido por forma de pagamento</h3>${hbars(porForma)}</div></div>
+    <div class="cols eq"><div class="card"><h3>${icon('link')} Origem das reservas <span class="sub">quantidade</span></h3>${hbars(groupSum(B, origemLabel, () => 1), false)}</div><div class="card"><h3>${icon('financeiro')} Faturamento por origem</h3>${hbars(groupSum(B, origemLabel, b => Number(b.valor) || 0))}</div></div>
+    <div class="card"><h3>${icon('alert')} Pagamentos pendentes de jogos realizados <span class="sub">${pend.length} · ${BRL(sum(pend.map(saldo)))}</span></h3>
+      ${pend.length ? `<div class="table-wrap" style="max-height:380px"><table><thead><tr><th>Data</th><th>Cliente</th><th>Quadra</th><th class="num">Valor</th><th class="num">Saldo</th><th></th></tr></thead><tbody>${pend.map(b => `<tr><td>${fmtD(b.data)} ${b.inicio}</td><td><b>${esc(b.cliente)}</b></td><td>${esc(courtOf(b.quadraId).nome)}</td><td class="num">${BRL(b.valor)}</td><td class="num warn-t">${BRL(saldo(b))}</td>
+        <td><div class="det-actions" style="justify-content:flex-end"><button class="btn sm" data-act="payBk" data-id="${b.id}">${icon('cash')} Receber</button>${b.telefone ? `<a class="btn sm ghost" href="${waLink(b.telefone, fillTpl(S().msgCobranca, b))}" target="_blank" rel="noopener" data-act="ext">${icon('wa')} Cobrar</a>` : ''}</div></td></tr>`).join('')}</tbody></table></div>` : emptyState('check', 'Nenhuma pendência', 'Todos os jogos realizados estão pagos.')}</div>`
+  };
+}
+
+/* ============================ QUADRAS ============================ */
+function vQuadras() {
+  const cs = courtsAll(), T = todayDS();
+  const body = cs.length ? `<div class="court-grid">${cs.map(c => {
+    const fut = activeBookings().filter(b => b.quadraId === c.id && b.data >= T && isRes(b)).length;
+    return `<div class="court ${c.ativa === false ? 'off' : ''}" style="--c:${c.cor}"><div class="court-top"></div><div class="court-body">
+      <h4><span class="dot"></span>${esc(c.nome)} ${c.ativa === false ? '<span class="tag">Inativa</span>' : ''}</h4><p class="muted sm">${esc(c.descricao || 'Sem descrição')}</p>
+      <div class="chips">${(c.modalidades || []).map(m => `<span class="chip">${esc(m)}</span>`).join('')}</div>
+      <div class="prices"><div><small>Hora normal</small><b>${BRL(c.preco)}</b></div><div><small>Hora nobre</small><b>${BRL(c.precoNobre || c.preco)}</b></div></div>
+      <div class="muted sm">${fut} reserva(s) futura(s) · ocupação hoje ${c.ativa === false ? 0 : ocupacao(T, c.id)}%</div></div>
+      <div class="court-foot"><button class="btn sm" data-act="editCourt" data-id="${c.id}">${icon('edit')} Editar</button><button class="btn sm ghost" data-act="toggleCourt" data-id="${c.id}">${c.ativa === false ? 'Ativar' : 'Desativar'}</button><button class="btn sm ghost danger-t" data-act="delCourt" data-id="${c.id}" style="margin-left:auto" title="Excluir">${icon('trash')}</button></div></div>`;
+  }).join('')}</div>` : emptyState('quadras', 'Nenhuma quadra cadastrada', 'Cadastre seus campos e quadras para montar a agenda.');
+  return {
+    title: 'Quadras', actions: `<button class="btn primary" data-act="newCourt">${icon('plus')} Nova quadra</button>`,
+    body: `<p class="muted mb">Cada campo ou quadra vira uma coluna na agenda. O horário nobre começa às <b>${S().nobreInicio}</b>${S().nobreFimSemana ? ' e vale o dia todo aos sábados e domingos' : ''} (ajuste em Configurações).</p>${body}`
+  };
+}
+function openCourtForm(id) {
+  const ex = id ? Store.s.courts.find(c => c.id === id) : null; const used = Store.s.courts.map(c => c.cor);
+  const c = ex ? { ...ex } : { id: uid(), nome: '', descricao: '', modalidades: ['Society'], preco: 120, precoNobre: 160, cor: COURT_COLORS.find(x => !used.includes(x)) || COURT_COLORS[0], ativa: true, ordem: Store.s.courts.length + 1 };
+  const mods = [...new Set([...MODALIDADES, ...(c.modalidades || [])])];
+  const ov = openModal(`<form class="form" id="cf">
+    <div class="fgrid c2"><label>Nome<input id="cfN" required value="${esc(c.nome)}" placeholder="Ex.: Campo Society 1"></label><label>Ordem na agenda<input id="cfO" type="number" min="1" value="${c.ordem || 1}"></label></div>
+    <label>Descrição<input id="cfD" value="${esc(c.descricao || '')}" placeholder="Grama sintética, 40x20m, iluminação LED..."></label>
+    <div class="lbl">Modalidades aceitas<div class="chips" id="cfMods">${mods.map(m => `<label class="chip-chk"><input type="checkbox" value="${esc(m)}" ${(c.modalidades || []).includes(m) ? 'checked' : ''}><span>${esc(m)}</span></label>`).join('')}</div>
+      <div class="addmod"><input id="cfNew" placeholder="Outra modalidade (ex.: Fut6)"><button type="button" class="btn sm" id="cfAdd">${icon('plus')} Adicionar</button></div></div>
+    <div class="fgrid c2"><label>Preço por hora — normal (R$)<input id="cfP" type="number" step="0.01" min="0" value="${c.preco}"></label><label>Preço por hora — nobre (R$)<input id="cfPN" type="number" step="0.01" min="0" value="${c.precoNobre || c.preco}"></label></div>
+    <div class="lbl">Cor na agenda<div class="swatches">${COURT_COLORS.map(x => `<label class="sw-l"><input type="radio" name="cfC" value="${x}" ${x === c.cor ? 'checked' : ''}><span class="sw" style="--c:${x}"></span></label>`).join('')}<label class="sw-l" title="Cor personalizada"><input type="color" id="cfCustom" value="${c.cor}"></label></div></div>
+    <label class="chk"><input type="checkbox" id="cfA" ${c.ativa !== false ? 'checked' : ''}> Quadra ativa (aparece na agenda e na página de reservas)</label>
+    <div class="m-foot"><button type="button" class="btn ghost" data-act="closeModal">Cancelar</button><button class="btn primary" type="submit">${icon('check')} Salvar quadra</button></div></form>`, { title: ex ? 'Editar quadra' : 'Nova quadra', wide: true });
+  const q = s => ov.querySelector(s);
+  q('#cfAdd').onclick = () => { const v = q('#cfNew').value.trim(); if (!v) return; q('#cfMods').insertAdjacentHTML('beforeend', `<label class="chip-chk"><input type="checkbox" value="${esc(v)}" checked><span>${esc(v)}</span></label>`); q('#cfNew').value = ''; };
+  q('#cfCustom').oninput = () => ov.querySelectorAll('input[name=cfC]').forEach(r => r.checked = false);
+  q('#cf').onsubmit = async e => {
+    e.preventDefault(); const nome = q('#cfN').value.trim(); if (!nome) return toast('Informe o nome', 'error');
+    const modalidades = [...ov.querySelectorAll('#cfMods input:checked')].map(i => i.value); if (!modalidades.length) return toast('Selecione ao menos uma modalidade', 'error');
+    const radio = q('input[name=cfC]:checked'); const preco = Math.max(0, Number(q('#cfP').value) || 0);
+    try { await Store.saveCourt({ ...c, nome, descricao: q('#cfD').value.trim(), modalidades, preco, precoNobre: Math.max(0, Number(q('#cfPN').value) || preco), cor: radio ? radio.value : q('#cfCustom').value, ativa: q('#cfA').checked, ordem: Number(q('#cfO').value) || 1 }); closeModal(); toast('Quadra salva', 'ok'); }
+    catch (err) { handleErr(err); }
+  };
+}
+
+/* ============================ CONFIGURAÇÕES ============================ */
+function vConfig() {
+  const s = S(), h = s.horarios, fb = Store.mode === 'firebase';
+  return {
+    title: 'Configurações',
+    body: `<div class="cfg">
+    <div class="card"><h3>${icon('ball')} Estabelecimento</h3><div class="form">
+      <div class="fgrid c2"><label>Nome do estabelecimento<input id="sNome" value="${esc(s.nome)}"></label><label>Slogan<input id="sSlogan" value="${esc(s.slogan)}"></label></div>
+      <div class="fgrid c2"><label>WhatsApp (recebe as reservas)<input id="sWa" data-mask="phone" inputmode="tel" value="${esc(fmtPhone(s.whatsapp))}"></label><label>Instagram<input id="sInsta" value="${esc(s.instagram)}"></label></div>
+      <label>Endereço<input id="sEnd" value="${esc(s.endereco)}"></label><label>Chave PIX<input id="sPix" value="${esc(s.pix)}"></label>
+      <div class="m-foot"><button class="btn primary" data-act="saveCfg" data-sec="dados">${icon('check')} Salvar dados</button></div></div></div>
+    <div class="card"><h3>${icon('clock')} Funcionamento</h3><div class="hours">${[1, 2, 3, 4, 5, 6, 0].map(i => `<div class="hrow"><label class="chk"><input type="checkbox" id="h${i}a" ${h[i].aberto ? 'checked' : ''}> ${DIAS[i]}</label><select class="inp" id="h${i}o">${timeOpts(h[i].abre, 0, 1410)}</select><select class="inp" id="h${i}c">${timeOpts(h[i].fecha === '00:00' ? '24:00' : h[i].fecha, 30, 1440)}</select></div>`).join('')}</div>
+      <p class="hint" style="margin-top:8px">Abertura e fechamento de cada dia. Use 24:00 para meia-noite. Desmarque o dia para fechar.</p>
+      <div class="m-foot"><button class="btn primary" data-act="saveCfg" data-sec="func">${icon('check')} Salvar horários</button></div></div>
+    <div class="card"><h3>${icon('agenda')} Regras da agenda e reservas online</h3><div class="form">
+      <div class="fgrid c2"><label>Intervalo da grade<select id="sSlot">${[30, 60, 90].map(x => `<option value="${x}" ${Number(s.slot) === x ? 'selected' : ''}>${durLabel(x)}</option>`).join('')}</select></label><label>Horário nobre começa às<select id="sNobre">${timeOpts(s.nobreInicio, 0, 1410)}</select></label></div>
+      <label class="chk"><input type="checkbox" id="sNobreFds" ${s.nobreFimSemana ? 'checked' : ''}> Sábado e domingo cobram preço nobre o dia todo</label>
+      <div class="fgrid c2"><label>Reservas feitas pelo link entram como<select id="sOnSt"><option value="pendente" ${s.onlineStatus === 'pendente' ? 'selected' : ''}>Aguardando confirmação</option><option value="confirmada" ${s.onlineStatus === 'confirmada' ? 'selected' : ''}>Confirmadas automaticamente</option></select></label><label>Antecedência mínima (horas)<input id="sAnt" type="number" min="0" max="72" value="${s.antecedenciaMin}"></label></div>
+      <div class="fgrid c2"><label>Dias liberados no link<select id="sDias">${[7, 14, 21, 30, 60].map(x => `<option value="${x}" ${Number(s.diasOnline) === x ? 'selected' : ''}>${x} dias</option>`).join('')}</select></label><label>Sinal pedido ao cliente (%)<input id="sSinal" type="number" min="0" max="100" value="${s.sinalPct}"></label></div>
+      <div class="m-foot"><button class="btn primary" data-act="saveCfg" data-sec="regras">${icon('check')} Salvar regras</button></div></div></div>
+    <div class="card"><h3>${icon('link')} Link de reservas para clientes</h3><p class="muted">Página própria para divulgar no WhatsApp, na bio do Instagram, no Google Meu Negócio e nos anúncios. O cliente vê só os horários livres e a reserva cai direto nesta agenda.</p>
+      <div class="linkbox"><code>${esc(pubURL())}</code><button class="btn sm" data-act="copy" data-v="${esc(pubURL())}">${icon('copy')} Copiar</button><a class="btn sm ghost" href="reservar.html" target="_blank" rel="noopener" data-act="ext">Abrir</a></div>
+      <details open><summary>Gerar link para campanha ou modalidade</summary><div class="form" style="margin-top:10px">
+        <div class="fgrid c3"><label>Modalidade<select id="lkMod" data-lk="1"><option value="">Todas</option>${[...new Set(courtsA().flatMap(c => c.modalidades || []))].map(m => `<option>${esc(m)}</option>`).join('')}</select></label>
+        <label>Origem (utm_source)<input id="lkSrc" data-lk="1" placeholder="instagram" list="dlSrc"></label><label>Campanha (utm_campaign)<input id="lkCamp" data-lk="1" placeholder="promo-noite"></label></div>
+        <datalist id="dlSrc"><option>instagram</option><option>facebook</option><option>whatsapp</option><option>google</option><option>bio</option></datalist>
+        <div class="linkbox" style="margin-top:0"><code id="lkOut">${esc(pubURL())}</code><button class="btn sm" id="lkCopy" data-act="copy" data-v="${esc(pubURL())}">${icon('copy')} Copiar</button></div>
+        <p class="hint">A origem fica gravada em cada reserva e aparece no Financeiro → Origem das reservas. Links de anúncio da Meta com fbclid são identificados sozinhos.</p></div></details>
+      <div class="det-actions" style="margin-top:12px"><button class="btn sm" data-act="notifOn">${icon('alert')} Ativar alerta do navegador para novas reservas</button></div></div>
+    <div class="card"><h3>${icon('wa')} Mensagens de WhatsApp</h3><div class="form">
+      <label>Confirmação de reserva<textarea id="sMsgC" rows="7">${esc(s.msgConfirmacao)}</textarea></label><label>Cobrança de saldo<textarea id="sMsgP" rows="4">${esc(s.msgCobranca)}</textarea></label><label>Aviso de desmarque<textarea id="sMsgX" rows="3">${esc(s.msgCancelamento)}</textarea></label>
+      <p class="hint">Variáveis: {nome} {cliente} {arena} {data} {inicio} {fim} {quadra} {modalidade} {valor} {saldo} {pix} {endereco}</p>
+      <div class="m-foot"><button class="btn primary" data-act="saveCfg" data-sec="msgs">${icon('check')} Salvar mensagens</button></div></div></div>
+    <div class="stack">
+      <div class="card"><h3>Aparência</h3><p class="muted mb">Cor de destaque do painel e da página de reservas.</p><div class="swatches">${Object.entries(ACCENTS).map(([k, v]) => `<button class="sw ${s.accent === k ? 'on' : ''}" style="--c:${v}" data-act="accent" data-v="${k}" title="${k}"></button>`).join('')}</div></div>
+      <div class="card"><h3>${icon('lock')} Acesso ao painel</h3>${fb ? `<p class="muted">Conectado como <b>${esc(Store.user && Store.user.email || '')}</b>. Usuários são gerenciados em Firebase › Authentication.</p>` : `<div class="form"><label>PIN do administrador (4 a 8 números)<input id="sPin" type="password" inputmode="numeric" maxlength="8" value="${esc(s.pin)}"></label><div class="m-foot"><button class="btn primary" data-act="saveCfg" data-sec="acesso">${icon('check')} Salvar PIN</button></div></div>`}</div>
+      <div class="card"><h3>${icon('download')} Dados e backup</h3><div class="det-actions"><button class="btn" data-act="exportJson">${icon('download')} Exportar backup</button><label class="btn">${icon('upload')} Importar backup<input type="file" id="impFile" accept=".json,application/json" hidden></label>
+        ${fb ? '' : `<button class="btn ghost" data-act="resetDemo">Restaurar dados de demonstração</button>`}<button class="btn ghost danger-t" data-act="clearAll">${icon('trash')} Apagar todas as reservas</button></div></div>
+      <div class="card"><h3>${icon('db')} Banco de dados</h3>${fb ? `<p class="muted">Conectado ao Firebase (projeto <b>${esc(FIREBASE_CONFIG.projectId)}</b>). Agenda sincronizada em tempo real em todos os aparelhos, com trava anti-reserva dupla.</p>`
+        : `<p class="muted">Rodando em <b>modo demonstração</b>: os dados ficam salvos apenas neste navegador. Para usar em vários aparelhos e liberar o link para clientes de verdade, preencha o bloco <code>FIREBASE_CONFIG</code> no topo do arquivo.</p>`}
+        <details><summary>Regras de segurança do Firestore</summary><pre class="code">${esc(RULES)}</pre><button class="btn sm" data-act="copy" data-v="${esc(RULES)}">${icon('copy')} Copiar regras</button></details></div>
+    </div></div>`
+  };
+}
+
+/* ============================ PÁGINA PÚBLICA ============================ */
+function pubSlots(court) {
+  const s = S(), h = hoursOf(PUB.date); if (!h) return [];
+  const occ = occMap(PUB.date), step = Number(s.slot) || 60, limite = Date.now() + (Number(s.antecedenciaMin) || 0) * 3600000, out = [];
+  for (let m = h.abre; m + PUB.dur <= h.fecha; m += step) {
+    let livre = true; for (let x = m; x < m + PUB.dur; x += 30) if (occ[blkKey(court.id, PUB.date, x)]) { livre = false; break; }
+    const dt = fromDS(PUB.date); dt.setMinutes(m);
+    out.push({ t: m2t(m), livre, passado: dt.getTime() < limite, preco: calcPreco(court, PUB.date, m2t(m), PUB.dur) });
+  }
+  return out;
+}
+function renderPublic() {
+  const s = S(), T = todayDS(), cs = courtsA();
+  document.title = `Reservas · ${s.nome}`;
+  const mods = [...new Set(cs.flatMap(c => c.modalidades || []))];
+  if (!PUB.mod || !mods.includes(PUB.mod)) PUB.mod = mods[0] || '';
+  if (!PUB.dur) PUB.dur = Math.max(60, Number(s.slot) || 60);
+  const days = Array.from({ length: Number(s.diasOnline) || 14 }, (_, i) => addDays(T, i));
+  if (!days.includes(PUB.date)) PUB.date = days.find(hoursOf) || T;
+  const courts = cs.filter(c => (c.modalidades || []).includes(PUB.mod));
+  if (PUB.pick) { const c = courts.find(x => x.id === PUB.pick.q); const sl = c && pubSlots(c).find(x => x.t === PUB.pick.t); if (!sl || !sl.livre || sl.passado) PUB.pick = null; }
+  const hero = `<header class="pub-hero"><div class="pub-in"><div class="brand big"><div class="logo">${icon('ball')}</div><div><b>${esc(s.nome)}</b><small>${esc(s.slogan)}</small></div></div>
+    ${s.whatsapp ? `<a class="btn wa" href="${waLink(s.whatsapp, 'Olá! Gostaria de informações sobre horários.')}" target="_blank" rel="noopener" data-act="ext">${icon('wa')} Falar no WhatsApp</a>` : ''}</div>
+    ${PUB.done ? '' : `<h1>Reserve seu <span>horário</span><br>em poucos cliques</h1><p>Escolha a modalidade, o dia e o horário livre. A agenda é atualizada em tempo real.</p>`}
+    <div class="pub-info">${s.endereco ? `<span>${icon('pin')} ${esc(s.endereco)}</span>` : ''}${s.instagram ? `<span>${icon('insta')} ${esc(s.instagram)}</span>` : ''}${s.whatsapp ? `<span>${icon('wa')} ${fmtPhone(s.whatsapp)}</span>` : ''}</div></header>`;
+  if (PUB.done) {
+    const b = PUB.done, c = courtOf(b.quadraId), conf = b.status === 'confirmada', code = '#' + b.id.slice(-6).toUpperCase(), sinal = Math.round(b.valor * (Number(s.sinalPct) || 0)) / 100;
+    const msg = `Olá! Acabei de ${conf ? 'reservar' : 'solicitar uma reserva'} pelo site:\n\n👤 ${b.cliente}\n🏟️ ${c.nome} · ${b.modalidade}\n📅 ${fmtDLong(b.data)} (${fmtD(b.data)})\n⏰ ${b.inicio} às ${fimOf(b)}\n💰 ${BRL(b.valor)}\nCódigo: ${code}${sinal > 0 ? `\n\nVou enviar o comprovante do sinal (${BRL(sinal)}).` : ''}`;
+    app.innerHTML = `<div class="pub">${hero}<div class="pub-done"><div class="done-ic">${icon('check')}</div><h2>${conf ? 'Reserva confirmada!' : 'Solicitação enviada!'}</h2>
+      <p class="muted">${conf ? 'Seu horário já está garantido na agenda.' : 'Seu horário ficou reservado e o estabelecimento vai confirmar pelo WhatsApp.'}</p>
+      <div class="resumo"><div><small>Quadra</small><b>${esc(c.nome)}</b></div><div><small>Modalidade</small><b>${esc(b.modalidade)}</b></div><div><small>Data</small><b>${fmtD(b.data)}</b></div><div><small>Horário</small><b>${b.inicio} – ${fimOf(b)}</b></div><div><small>Valor</small><b>${BRL(b.valor)}</b></div><div><small>Código</small><b>${code}</b></div></div>
+      ${s.pix && sinal > 0 ? `<div class="pix">Para garantir, envie o sinal de <b>${s.sinalPct}% (${BRL(sinal)})</b> via PIX e mande o comprovante no WhatsApp:<div class="pix-key"><code>${esc(s.pix)}</code><button class="btn sm" data-act="copy" data-v="${esc(s.pix)}">${icon('copy')} Copiar</button></div></div>` : ''}
+      ${s.whatsapp ? `<a class="btn wa block lg" href="${waLink(s.whatsapp, msg)}" target="_blank" rel="noopener" data-act="ext">${icon('wa')} Enviar no WhatsApp</a>` : ''}
+      <button class="btn ghost block" data-act="pNew">Fazer outra reserva</button></div>
+      <footer class="pub-foot">${esc(s.nome)} · Reservas online</footer></div>`;
+    return;
+  }
+  let horarios;
+  if (!cs.length) horarios = emptyState('quadras', 'Agenda indisponível', 'Nenhuma quadra disponível no momento.');
+  else if (!hoursOf(PUB.date)) horarios = emptyState('ban', 'Fechado neste dia', 'Escolha outra data.');
+  else if (!courts.length) horarios = emptyState('ball', 'Sem quadras para esta modalidade', 'Escolha outra modalidade.');
+  else horarios = courts.map(c => {
+    const sl = pubSlots(c), livres = sl.filter(x => x.livre && !x.passado).length;
+    return `<div class="pub-court"><div class="pub-court-h"><div><b><span class="dot" style="--c:${c.cor}"></span>${esc(c.nome)}</b><small>${esc(c.descricao || '')}</small></div><div class="price">a partir de <b>${BRL(c.preco)}</b>/h<br>${livres} horário(s) livre(s)</div></div>
+      ${sl.length ? `<div class="slots">${sl.map(x => { const ok = x.livre && !x.passado, on = PUB.pick && PUB.pick.q === c.id && PUB.pick.t === x.t; return `<button class="slot ${on ? 'on' : ''}" ${ok ? '' : 'disabled'} data-act="pPick" data-q="${c.id}" data-t="${x.t}"><b>${x.t}</b><small>${ok ? BRL(x.preco) : (x.livre ? 'Encerrado' : 'Ocupado')}</small></button>`; }).join('')}</div>` : '<p class="muted sm">Sem horários para essa duração.</p>'}</div>`;
+  }).join('');
+  let form = '';
+  if (PUB.pick) {
+    const c = courtOf(PUB.pick.q), valor = calcPreco(c, PUB.date, PUB.pick.t, PUB.dur), sinal = Math.round(valor * (Number(s.sinalPct) || 0)) / 100;
+    form = `<section class="pub-card highlight" id="pubForm"><h3><span class="stepn">4</span> Seus dados</h3>
+      <div class="resumo"><div><small>Quadra</small><b>${esc(c.nome)}</b></div><div><small>Modalidade</small><b>${esc(PUB.mod)}</b></div><div><small>Data</small><b>${DIAS_C[wd(PUB.date)]}, ${fmtD(PUB.date)}</b></div><div><small>Horário</small><b>${PUB.pick.t} – ${m2t(t2m(PUB.pick.t) + PUB.dur)}</b></div><div><small>Valor total</small><b>${BRL(valor)}</b></div>${sinal > 0 ? `<div><small>Sinal (${s.sinalPct}%)</small><b>${BRL(sinal)}</b></div>` : ''}</div>
+      <form id="pf" class="form" autocomplete="on"><div class="fgrid c2"><label>Nome do responsável / time<input id="pfN" data-pmodel="nome" value="${esc(PUB.form.nome)}" placeholder="Seu nome" autocomplete="name"></label><label>WhatsApp com DDD<input id="pfT" data-pmodel="tel" data-mask="phone" inputmode="tel" value="${esc(PUB.form.tel)}" placeholder="(98) 99999-9999" autocomplete="tel"></label></div>
+      <label>Observações (opcional)<input id="pfO" data-pmodel="obs" value="${esc(PUB.form.obs)}" placeholder="Ex.: aniversário, quantidade de jogadores..."></label>
+      <button class="btn primary block lg" type="submit" ${PUB.sending ? 'disabled' : ''}>${icon('check')} ${PUB.sending ? 'Enviando...' : (s.onlineStatus === 'confirmada' ? 'Confirmar reserva' : 'Solicitar reserva')}</button>
+      <p class="hint">${s.onlineStatus === 'confirmada' ? 'O horário é reservado na hora.' : 'O horário fica reservado para você e o estabelecimento confirma pelo WhatsApp.'}</p></form></section>`;
+  }
+  app.innerHTML = `<div class="pub">${hero}<main class="pub-main">
+    <section class="pub-card"><h3><span class="stepn">1</span> Modalidade</h3><div class="chips">${mods.map(m => `<button class="chip ${m === PUB.mod ? 'on' : ''}" data-act="pMod" data-v="${esc(m)}">${esc(m)}</button>`).join('') || '<span class="muted">Nenhuma modalidade disponível</span>'}</div></section>
+    <section class="pub-card"><h3><span class="stepn">2</span> Dia</h3><div class="day-strip" style="margin:0">${days.map(d => { const h = hoursOf(d); return `<button class="day-pill ${d === PUB.date ? 'on' : ''} ${d === T ? 'today' : ''} ${h ? '' : 'closed'}" ${h ? '' : 'disabled'} data-act="pDate" data-d="${d}"><small>${d === T ? 'Hoje' : DIAS_C[wd(d)]}</small><b>${fromDS(d).getDate()}</b><em>${h ? MESES_C[fromDS(d).getMonth()] : 'Fechado'}</em></button>`; }).join('')}</div></section>
+    <section class="pub-card"><h3><span class="stepn">3</span> Horário</h3><div class="row-between"><span class="muted">${fmtDLong(PUB.date)} · duração do jogo</span><div class="seg">${[60, 90, 120].map(x => `<button class="${PUB.dur === x ? 'on' : ''}" data-act="pDur" data-v="${x}">${durLabel(x)}</button>`).join('')}</div></div>${horarios}</section>
+    ${form}</main><footer class="pub-foot">${esc(s.nome)} · Reservas online${isAuthed() ? '' : ' · <a href="#/painel">Área do administrador</a>'}</footer></div>`;
+  const pf = $('#pf'); if (pf) pf.onsubmit = submitPublic;
+}
+async function submitPublic(e) {
+  e.preventDefault(); if (PUB.sending || !PUB.pick) return;
+  const s = S(), nome = PUB.form.nome.trim(), tel = onlyDigits(PUB.form.tel);
+  if (nome.length < 2) { toast('Informe seu nome', 'error'); const el = $('#pfN'); if (el) el.focus(); return; }
+  if (tel.length < 10) { toast('Informe um WhatsApp válido com DDD', 'error'); const el = $('#pfT'); if (el) el.focus(); return; }
+  const c = courtOf(PUB.pick.q);
+  const b = { ...newBookingDefaults(), id: uid(), quadraId: c.id, modalidade: PUB.mod, data: PUB.date, inicio: PUB.pick.t, duracao: PUB.dur, cliente: nome, telefone: tel, valor: calcPreco(c, PUB.date, PUB.pick.t, PUB.dur), obs: PUB.form.obs.trim(), status: s.onlineStatus === 'confirmada' ? 'confirmada' : 'pendente', origem: 'online' };
+  PUB.sending = true; render();
+  try { await Store.createBookings([b]); PUB.done = b; PUB.pick = null; }
+  catch (err) { if (err && err.conflict) { toast('Ops! Esse horário acabou de ser reservado. Escolha outro.', 'error'); PUB.pick = null; } else toast('Não foi possível enviar: ' + (err.message || err), 'error'); }
+  PUB.sending = false; render(); try { window.scrollTo({ top: 0, behavior: 'smooth' }); } catch (_) { }
+}
+
+/* ============================ AÇÕES (event delegation) ============================ */
+const A = {
+  ext() { }, closeModal() { closeModal(); },
+  menu() { UI.menuOpen = !UI.menuOpen; render(); },
+  async notifOn() {
+    if (!window.Notification) return toast('Este navegador não suporta notificações', 'error');
+    try { const p = await Notification.requestPermission(); toast(p === 'granted' ? 'Alertas ativados: deixe o painel aberto para receber' : 'Permissão negada no navegador', p === 'granted' ? 'ok' : 'error'); beep(); } catch (e) { toast('Não foi possível ativar aqui', 'error'); }
+  },
+  async logout() { if (Store.mode === 'firebase') await Store.auth.signOut(); SS.del('af_auth'); location.hash = '#/painel'; render(); },
+  dPrev() { UI.date = addDays(UI.date, UI.agMode === 'dia' ? -1 : -7); render(); },
+  dNext() { UI.date = addDays(UI.date, UI.agMode === 'dia' ? 1 : 7); render(); },
+  dToday() { UI.date = todayDS(); render(); },
+  setDate(el) { UI.date = el.dataset.d; render(); },
+  agMode(el) { UI.agMode = el.dataset.m; render(); },
+  goDay(el) { UI.date = el.dataset.d; UI.agMode = 'dia'; if (route() === 'agenda') render(); else location.hash = '#/agenda'; },
+  newBk() { openBookingForm({ data: route() === 'agenda' ? UI.date : todayDS() }); },
+  newAt(el) { openBookingForm({ quadraId: el.dataset.q, data: el.dataset.d, inicio: el.dataset.t }); },
+  newFor(el) { closeAllModals(); openBookingForm({ cliente: el.dataset.n, telefone: el.dataset.t, data: todayDS() }); },
+  openBk(el) { closeAllModals(); openBookingDetails(el.dataset.id); },
+  editBk(el) { closeAllModals(); openBookingForm({}, el.dataset.id); },
+  cancelBk(el) { openCancel(el.dataset.id); },
+  payBk(el) { openPay(el.dataset.id); },
+  async confirmBk(el) { try { await Store.updateBooking(el.dataset.id, { status: 'confirmada' }); toast('Reserva confirmada', 'ok'); closeAllModals(); openBookingDetails(el.dataset.id, { fresh: 'confirm' }); } catch (e) { handleErr(e); } },
+  async recusarBk(el) { const b = findB(el.dataset.id); if (!b) return; if (await confirmBox({ title: 'Recusar solicitação', msg: `Recusar a solicitação de <b>${esc(b.cliente)}</b> (${fmtD(b.data)} ${b.inicio})? O horário será liberado.`, ok: 'Recusar', danger: true })) { try { await Store.cancelBooking(b.id, 'Recusada pelo estabelecimento'); toast('Solicitação recusada', 'ok'); if (b.telefone) window.open(waLink(b.telefone, fillTpl(S().msgCancelamento, b)), '_blank'); } catch (e) { handleErr(e); } } },
+  async presBk(el) { const b = findB(el.dataset.id); if (!b) return; try { await Store.updateBooking(b.id, { presenca: b.presenca === el.dataset.v ? '' : el.dataset.v }); refreshDetails(b.id); } catch (e) { handleErr(e); } },
+  async reactBk(el) { try { await Store.updateBooking(el.dataset.id, { status: 'confirmada', canceladoEm: 0, motivoCancel: '' }); toast('Reserva reativada', 'ok'); refreshDetails(el.dataset.id); } catch (e) { handleErr(e); } },
+  async delBk(el) { const b = findB(el.dataset.id); if (!b) return; if (await confirmBox({ title: 'Excluir', msg: `Excluir definitivamente ${b.tipo === 'bloqueio' ? 'este bloqueio' : 'o registro de <b>' + esc(b.cliente) + '</b>'}?`, ok: 'Excluir', danger: true })) { try { await Store.deleteBooking(b.id); closeAllModals(); toast('Excluído', 'ok'); } catch (e) { handleErr(e); } } },
+  async delSerie(el) { const b = findB(el.dataset.id); if (!b) return; const L = Store.s.bookings.filter(x => x.serieId === b.serieId && x.data >= b.data); if (await confirmBox({ title: 'Remover série', msg: `Remover ${L.length} bloqueio(s) a partir de ${fmtD(b.data)}?`, ok: 'Remover', danger: true })) { try { for (const x of L) await Store.deleteBooking(x.id); closeAllModals(); toast('Série removida', 'ok'); } catch (e) { handleErr(e); } } },
+  openCli(el) { openClient(el.dataset.k); },
+  range(el) {
+    const T = todayDS(), f = UI.f, r = el.dataset.r;
+    if (r === 'hoje') { f.de = T; f.ate = T; } if (r === 'semana') { f.de = weekStart(T); f.ate = addDays(f.de, 6); }
+    if (r === 'mes') { f.de = T.slice(0, 8) + '01'; const d = fromDS(f.de); f.ate = toDS(new Date(d.getFullYear(), d.getMonth() + 1, 0)); }
+    if (r === 'prox') { f.de = T; f.ate = addDays(T, 30); } if (r === 'pass') { f.de = addDays(T, -30); f.ate = T; } render();
+  },
+  mPrev() { const [y, m] = UI.finMes.split('-').map(Number); const d = new Date(y, m - 2, 1); UI.finMes = `${d.getFullYear()}-${pad(d.getMonth() + 1)}`; render(); },
+  mNext() { const [y, m] = UI.finMes.split('-').map(Number); const d = new Date(y, m, 1); UI.finMes = `${d.getFullYear()}-${pad(d.getMonth() + 1)}`; render(); },
+  csvReservas() {
+    const rows = [['Data', 'Início', 'Fim', 'Duração (min)', 'Quadra', 'Modalidade', 'Tipo', 'Cliente', 'WhatsApp', 'Valor', 'Pago', 'Saldo', 'Pagamento', 'Forma', 'Status', 'Presença', 'Origem', 'Mensalista', 'Observações', 'Motivo do desmarque']];
+    filterReservas().forEach(b => rows.push([fmtD(b.data), b.inicio, fimOf(b), b.duracao, courtOf(b.quadraId).nome, b.modalidade, b.tipo === 'bloqueio' ? 'Bloqueio' : 'Reserva', b.cliente, fmtPhone(b.telefone), num2(b.valor), num2(pagoV(b)), num2(saldo(b)), PAG_LABEL[b.pagamento] || '', b.forma, STATUS_LABEL[b.status] || '', b.presenca, b.origem === 'online' ? 'Link' + (b.utm && b.utm.source ? ' (' + b.utm.source + ')' : '') : 'Painel', b.serieId ? 'Sim' : 'Não', b.obs, b.motivoCancel]));
+    downloadFile(`reservas-${UI.f.de}-a-${UI.f.ate}.csv`, toCSV(rows));
+  },
+  csvClientes() { const rows = [['Cliente', 'WhatsApp', 'Reservas', 'Faltas', 'Desmarques', 'Total', 'Pago', 'Em aberto', 'Primeira reserva', 'Último jogo', 'Próximo jogo', 'Mensalista']]; clientes().forEach(c => rows.push([c.nome, fmtPhone(c.tel), c.ativas, c.faltas, c.canc, num2(c.gasto), num2(c.pago), num2(c.aberto), c.first ? fmtD(c.first) : '', c.ult ? fmtD(c.ult) : '', c.prox ? fmtD(c.prox) : '', c.mensal ? 'Sim' : 'Não'])); downloadFile(`clientes-${todayDS()}.csv`, toCSV(rows)); },
+  csvFin() { const { mes, all } = finData(); const rows = [['Data', 'Início', 'Quadra', 'Modalidade', 'Cliente', 'Valor', 'Pago', 'Saldo', 'Forma', 'Status']]; all.sort(byDT).forEach(b => rows.push([fmtD(b.data), b.inicio, courtOf(b.quadraId).nome, b.modalidade, b.cliente, num2(b.status === 'cancelada' ? 0 : b.valor), num2(b.status === 'cancelada' ? 0 : pagoV(b)), num2(saldo(b)), b.forma, STATUS_LABEL[b.status]])); downloadFile(`financeiro-${mes}.csv`, toCSV(rows)); },
+  newCourt() { openCourtForm(); }, editCourt(el) { openCourtForm(el.dataset.id); },
+  async toggleCourt(el) { const c = Store.s.courts.find(x => x.id === el.dataset.id); if (!c) return; try { await Store.saveCourt({ ...c, ativa: c.ativa === false }); toast(c.ativa === false ? 'Quadra ativada' : 'Quadra desativada', 'ok'); } catch (e) { handleErr(e); } },
+  async delCourt(el) {
+    const c = Store.s.courts.find(x => x.id === el.dataset.id); if (!c) return;
+    const fut = activeBookings().filter(b => b.quadraId === c.id && b.data >= todayDS()).length;
+    if (fut) return toast(`${c.nome} tem ${fut} reserva(s) futura(s). Desmarque-as ou desative a quadra.`, 'error');
+    if (await confirmBox({ title: 'Excluir quadra', msg: `Excluir <b>${esc(c.nome)}</b>? O histórico de reservas antigas é mantido.`, ok: 'Excluir', danger: true })) { try { await Store.removeCourt(c.id); toast('Quadra excluída', 'ok'); } catch (e) { handleErr(e); } }
+  },
+  async saveCfg(el) {
+    const sec = el.dataset.sec, v = id => $('#' + id).value; let p = {};
+    if (sec === 'dados') p = { nome: v('sNome').trim() || 'Minha Arena', slogan: v('sSlogan').trim(), whatsapp: onlyDigits(v('sWa')), instagram: v('sInsta').trim(), endereco: v('sEnd').trim(), pix: v('sPix').trim() };
+    if (sec === 'func') { const h = {}; for (let i = 0; i < 7; i++) { const a = v(`h${i}o`), c = v(`h${i}c`), ab = $(`#h${i}a`).checked; if (ab && t2m(c) <= t2m(a)) return toast(`${DIAS[i]}: o fechamento deve ser depois da abertura`, 'error'); h[i] = { aberto: ab, abre: a, fecha: c }; } p = { horarios: h }; }
+    if (sec === 'regras') p = { slot: Number(v('sSlot')), nobreInicio: v('sNobre'), nobreFimSemana: $('#sNobreFds').checked, onlineStatus: v('sOnSt'), antecedenciaMin: Math.max(0, Number(v('sAnt')) || 0), diasOnline: Number(v('sDias')), sinalPct: Math.min(100, Math.max(0, Number(v('sSinal')) || 0)) };
+    if (sec === 'msgs') p = { msgConfirmacao: v('sMsgC'), msgCobranca: v('sMsgP'), msgCancelamento: v('sMsgX') };
+    if (sec === 'acesso') { const pin = v('sPin').trim(); if (!/^\d{4,8}$/.test(pin)) return toast('O PIN deve ter de 4 a 8 números', 'error'); p = { pin }; }
+    try { await Store.saveSettings(p); toast('Configurações salvas', 'ok'); } catch (e) { handleErr(e); }
+  },
+  async accent(el) { try { await Store.saveSettings({ accent: el.dataset.v }); } catch (e) { handleErr(e); } },
+  copy(el) { copyText(el.dataset.v); },
+  exportJson() { downloadFile(`arenaflow-backup-${todayDS()}.json`, JSON.stringify({ app: 'ArenaFlow', v: 1, exportadoEm: new Date().toISOString(), settings: Store.s.settings, courts: Store.s.courts, bookings: Store.s.bookings }, null, 2), 'application/json', false); toast('Backup exportado', 'ok'); },
+  async resetDemo() { if (await confirmBox({ title: 'Restaurar demonstração', msg: 'Isso substitui todos os dados atuais pelos dados de exemplo.', ok: 'Restaurar', danger: true })) { LS.del(LS_KEY); Store.seedDemo(); toast('Dados de demonstração restaurados', 'ok'); } },
+  async clearAll() { if (await confirmBox({ title: 'Apagar reservas', msg: 'Apagar <b>todas</b> as reservas e bloqueios? Quadras e configurações são mantidas. Faça um backup antes.', ok: 'Apagar tudo', danger: true })) { try { await Store.clearBookings(); toast('Reservas apagadas', 'ok'); } catch (e) { handleErr(e); } } },
+  pMod(el) { PUB.mod = el.dataset.v; PUB.pick = null; render(); },
+  pDate(el) { PUB.date = el.dataset.d; PUB.pick = null; render(); },
+  pDur(el) { PUB.dur = Number(el.dataset.v); PUB.pick = null; render(); },
+  pPick(el) { PUB.pick = { q: el.dataset.q, t: el.dataset.t }; render(); setTimeout(() => { const f = $('#pubForm'); if (f && f.scrollIntoView) f.scrollIntoView({ behavior: 'smooth', block: 'start' }); }, 30); },
+  pNew() { PUB.done = null; PUB.pick = null; render(); }
+};
+document.addEventListener('click', e => {
+  const el = e.target.closest('[data-act]'); if (!el) return; const fn = A[el.dataset.act]; if (!fn) return;
+  if (el.dataset.act === 'ext') { e.stopPropagation(); return; }
+  e.preventDefault(); fn(el, e);
+});
+function updateLink() {
+  const q = new URLSearchParams(), m = $('#lkMod') && $('#lkMod').value, src = $('#lkSrc') && $('#lkSrc').value.trim(), camp = $('#lkCamp') && $('#lkCamp').value.trim();
+  if (m) q.set('modalidade', m); if (src) { q.set('utm_source', src); q.set('utm_medium', /whatsapp|bio/i.test(src) ? 'organico' : 'pago'); } if (camp) q.set('utm_campaign', camp);
+  const url = pubURL() + (q.toString() ? '?' + q.toString() : ''); const o = $('#lkOut'), c = $('#lkCopy'); if (o) o.textContent = url; if (c) c.dataset.v = url;
+}
+let inT;
+function onField(e) {
+  const el = e.target;
+  if (el.dataset && el.dataset.lk) { updateLink(); return; }
+  if (el.dataset && el.dataset.mask === 'phone' && e.type === 'input') { const v = fmtPhone(el.value); if (v !== el.value) el.value = v; }
+  if (el.dataset && el.dataset.pmodel) { PUB.form[el.dataset.pmodel] = el.value; return; }
+  if (el.dataset && el.dataset.model) {
+    const key = el.dataset.model; if ((key === 'date' || key === 'finMes') && !el.value) return;
+    setPath(UI, key, el.value); clearTimeout(inT); inT = setTimeout(render, el.tagName === 'INPUT' && el.type === 'text' || el.type === 'search' || !el.type ? 220 : 0);
+  }
+}
+document.addEventListener('input', onField);
+document.addEventListener('change', e => {
+  if (e.target.id === 'impFile') {
+    const file = e.target.files && e.target.files[0]; if (!file) return; const rd = new FileReader();
+    rd.onload = async () => { try { const d = JSON.parse(rd.result); if (await confirmBox({ title: 'Importar backup', msg: `Importar ${d.bookings ? d.bookings.length : 0} reserva(s) e ${d.courts ? d.courts.length : 0} quadra(s)? Os dados atuais serão substituídos.`, ok: 'Importar', danger: true })) { await Store.importAll(d); toast('Backup importado', 'ok'); } } catch (err) { handleErr(err); } };
+    rd.readAsText(file); e.target.value = ''; return;
+  }
+  if (e.target.dataset && e.target.dataset.model && e.target.tagName === 'SELECT') return; // já tratado no input
+  if (e.target.dataset && e.target.dataset.model) onField(e);
+});
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && $('#modal-root').lastElementChild) closeModal(); });
+window.addEventListener('hashchange', () => { UI.menuOpen = false; closeAllModals(); render(); try { window.scrollTo(0, 0); } catch (_) { } });
+Store.on(scheduleRender);
+/* Alerta de novas reservas vindas do link */
+let knownIds = null, beepCtx = null;
+function beep() { try { beepCtx = beepCtx || new (window.AudioContext || window.webkitAudioContext)(); const o = beepCtx.createOscillator(), g = beepCtx.createGain(); o.connect(g); g.connect(beepCtx.destination); o.frequency.value = 880; g.gain.setValueAtTime(.0001, beepCtx.currentTime); g.gain.exponentialRampToValueAtTime(.25, beepCtx.currentTime + .02); g.gain.exponentialRampToValueAtTime(.0001, beepCtx.currentTime + .45); o.start(); o.stop(beepCtx.currentTime + .5); } catch (_) { } }
+function checkNewOnline() {
+  if (!Store.bookingsLoaded || !Store.canSeeBookings) return;
+  const ids = new Set(Store.s.bookings.map(b => b.id)); if (knownIds === null) { knownIds = ids; return; }
+  const novos = Store.s.bookings.filter(b => !knownIds.has(b.id) && b.origem === 'online'); knownIds = ids;
+  if (!novos.length || isPublic() || !isAuthed()) return;
+  novos.forEach(b => {
+    const msg = `${b.cliente} · ${fmtDS(b.data)} ${b.inicio} · ${courtOf(b.quadraId).nome}`;
+    toast(`Nova reserva pelo link: ${msg}`, 'ok');
+    try { if (window.Notification && Notification.permission === 'granted') new Notification(`Nova reserva · ${S().nome}`, { body: msg }); } catch (_) { }
+  });
+  beep(); UI.novas = (UI.novas || 0) + novos.length; scheduleRender();
+}
+Store.on(checkNewOnline);
+setInterval(() => { if (!$('#modal-root').lastElementChild && ['agenda', 'painel', 'reservar'].includes(route()) && !(document.activeElement && /INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName))) render(); }, 60000);
+render();
+Store.init().then(render).catch(err => { console.error(err); app.innerHTML = `<div class="center-screen"><div class="login-card"><b>Não foi possível iniciar o sistema.</b><p class="muted">${esc(err.message || err)}</p></div></div>`; });
+</script>
+</body>
+</html>
